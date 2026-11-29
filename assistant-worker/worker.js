@@ -70,7 +70,7 @@ export default {
     const url = new URL(request.url);
 
     if (request.method === "GET" && url.pathname === "/health") {
-      if (origin !== ALLOWED_ORIGIN) return json({ error: "Источник запроса не разрешён" }, 403, origin);
+      if (origin && origin !== ALLOWED_ORIGIN) return json({ error: "Источник запроса не разрешён" }, 403, origin);
       return json({ ok: true, configured: Boolean(env.GEMINI_API_KEY), service: "moy-ritm-assistant", mode: "text-only", provider: "Gemini" }, 200, origin);
     }
     if (request.method !== "POST" || url.pathname !== "/assistant") {
