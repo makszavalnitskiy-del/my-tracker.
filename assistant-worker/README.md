@@ -64,3 +64,10 @@ Worker можно подключить напрямую к GitHub, чтобы Cl
 После этого новые коммиты в `main` смогут автоматически развёртываться через Workers Builds. Секрет Gemini добавляется именно в runtime **Variables and Secrets**, а не в build variables. Не помещай ключ в GitHub.
 
 Документация Cloudflare: https://developers.cloudflare.com/workers/ci-cd/builds/ и https://developers.cloudflare.com/workers/configuration/secrets/
+
+
+## Защитные ограничения
+
+- Запросы к чату принимаются только с origin `https://makszavalnitskiy-del.github.io`; запросы без Origin и с другого сайта отклоняются.
+- Тело запроса ограничено 24 КБ при чтении потока, а ожидание ответа Gemini — 20 секундами.
+- Ограничение частоты хранится в памяти экземпляра Worker и является best-effort защитой, а не глобальным лимитом для всех экземпляров.
