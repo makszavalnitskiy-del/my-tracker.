@@ -1686,7 +1686,7 @@ function initTrainModule(){
  let total=0,active=0,last7Done=0,last7Total=0;
  const activeDates=new Set();
  Object.entries(days).forEach(([date,day])=>{
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!day||typeof day!=="object")return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!day||typeof day!=="object")return;
   const done=Object.values(day.checks||{}).filter(Boolean).length;
   total+=done;
   if(done){active++;activeDates.add(date);}
@@ -1713,7 +1713,7 @@ let achievementFilter="all";
 function renderAchievements(){
  const days=data.days&&typeof data.days==="object"?data.days:{};
  const dayCounts=Object.entries(days).map(([date,day])=>{
-   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!day||typeof day!=="object")return null;
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!day||typeof day!=="object")return null;
    const count=Object.values(day.checks||{}).filter(Boolean).length;
    return {date,count};
  }).filter(Boolean);
