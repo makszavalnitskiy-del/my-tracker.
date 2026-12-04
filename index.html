@@ -726,7 +726,7 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
 
   <div class="assistant-heading">
     <div class="assistant-kicker">ТВОЙ ЦИФРОВОЙ ПОМОЩНИК</div><div class="section-title">Помощник</div>
-    <div class="assistant-subtitle">Будущее место для ChatGPT или бота, который будет знать возможности «Моего ритма».</div>
+    <div class="assistant-subtitle">Текстовый ИИ-помощник на базе Gemini. Помогаю разобраться с расписанием, электричками и возможностями «Моего ритма».</div>
   </div>
   <section class="assistant-shell" aria-label="Пространство помощника">
     <div class="assistant-topline"><span class="assistant-status-dot" id="assistantStatusDot"></span><span id="assistantStatusText">Подключаем сервер помощника</span><span class="assistant-beta">AI</span></div>
@@ -746,7 +746,7 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
       <textarea id="assistantInput" rows="1" maxlength="2000" placeholder="Напиши сообщение…" aria-label="Твоё сообщение"></textarea>
       <button type="submit" id="assistantSend" aria-label="Отправить сообщение">↑</button>
     </form>
-    <div class="assistant-footnote" id="assistantFootnote">Для работы нужен сервер Cloudflare Worker и секретный ключ OpenAI. Ключ не хранится на сайте.</div>
+    <div class="assistant-footnote" id="assistantFootnote">Для работы используется Gemini через Cloudflare Worker. Секретный ключ хранится только на сервере и не передаётся сайту.</div>
   </section>
 
 
@@ -1686,7 +1686,7 @@ function initTrainModule(){
  let total=0,active=0,last7Done=0,last7Total=0;
  const activeDates=new Set();
  Object.entries(days).forEach(([date,day])=>{
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!day||typeof day!=="object")return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!day||typeof day!=="object")return;
   const done=Object.values(day.checks||{}).filter(Boolean).length;
   total+=done;
   if(done){active++;activeDates.add(date);}
@@ -1713,7 +1713,7 @@ let achievementFilter="all";
 function renderAchievements(){
  const days=data.days&&typeof data.days==="object"?data.days:{};
  const dayCounts=Object.entries(days).map(([date,day])=>{
-   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!day||typeof day!=="object")return null;
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!day||typeof day!=="object")return null;
    const count=Object.values(day.checks||{}).filter(Boolean).length;
    return {date,count};
  }).filter(Boolean);
