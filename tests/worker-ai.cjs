@@ -1,0 +1,22 @@
+const assert=require("node:assert/strict");const fs=require("node:fs");
+(async()=>{
+ const src=fs.readFileSync(require("node:path").join(__dirname,"../assistant-worker/worker.js"),"utf8");
+ const worker=(await import("data:text/javascript;base64,"+Buffer.from(src).toString("base64"))).default;
+ const origin="https://makszavalnitskiy-del.github.io",url="https://test.workers.dev";
+ let runs=0;
+ const ai={run:async(model,input)=>{runs++;assert.match(model,/llama/);assert.equal(input.max_tokens,384);assert.equal(input.messages[0].role,"system");return {response:"Ответ модели"};}};
+ const env={AI:ai,AI_FREE_CONFIRMED:"true"};
+ const post=(body,headers={Origin:origin,"Content-Type":"application/json"})=>new Request(url+"/assistant",{method:"POST",headers,body:JSON.stringify(body)});
+ const body={messages:[{role:"user",content:"Привет"}]};
+ assert.equal((await worker.fetch(post(body),{AI:ai})).status,503);
+ assert.equal(runs,0);
+ assert.equal((await worker.fetch(post(body,{"Content-Type":"application/json"}),env)).status,403);
+ assert.equal((await worker.fetch(post(body,{Origin:origin,"Content-Type":"text/plain"}),env)).status,415);
+ assert.equal((await worker.fetch(post(null),env)).status,400);
+ assert.equal((await worker.fetch(post({large:"x".repeat(25000)}),env)).status,413);
+ assert.equal(runs,0);
+ const health=await worker.fetch(new Request(url+"/health"),env);assert.equal((await health.json()).freePlanConfirmed,true);
+ const answer=await worker.fetch(post(body),env);assert.equal(answer.status,200);assert.equal((await answer.json()).reply,"Ответ модели");assert.equal(runs,1);
+ const failure=await worker.fetch(post(body),{AI_FREE_CONFIRMED:"true",AI:{run:async()=>{throw Error("quota");}}});assert.equal(failure.status,503);
+ console.log("PASS Workers AI activation guard, CORS, payload bounds and mock inference");
+})().catch(err=>{console.error(err);process.exitCode=1;});
