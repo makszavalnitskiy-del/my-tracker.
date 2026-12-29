@@ -2,3 +2,8 @@ name = "moy-ritm-assistant"
 main = "worker.js"
 compatibility_date = "2026-11-23"
 workers_dev = true
+
+
+# Activate AI_FREE_CONFIRMED only in dashboard after checking Workers Free.
+[ai]
+binding = "AI"

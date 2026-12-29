@@ -106,7 +106,7 @@ async function fetch(url,options={}){
     if(slowRuz&&key==="2027-01-04")await wait(80);
     return Object.hasOwn(days,key)?response(days[key]):response({},404);
   }
-  if(url.includes("assistant"))return response({ok:true,configured:true,provider:"Gemini",mode:"text-only"});
+  if(url.includes("assistant"))return response({ok:true,configured:true,provider:"Workers AI",mode:"text-only",freePlanConfirmed:true});
   const parsed=new URL(url);
   if(parsed.pathname==="/stations"){
     const q=parsed.searchParams.get("q");
@@ -163,7 +163,7 @@ const check=name=>console.log("PASS",name);
   check("month boundary and stale period request");
   el("ruzGroup").value="Несуществующая";await run("loadRuzWeek()");
   assert.match(el("ruzStatus").textContent,/Группа не найдена/);
-  assert.match(el("assistantStatusText").textContent,/Gemini подключён/);
+  assert.match(el("assistantStatusText").textContent,/Локальный помощник/);assert.equal(el("assistantCloudMode").disabled,false);
   check("unknown group and initial assistant health check");
   assert.equal(el("totalDone").textContent,"1");
   el("activityTodayBtn").click();
@@ -216,5 +216,58 @@ const check=name=>console.log("PASS",name);
   assert.equal(el("trainDate").value,"2026-12-30");
   assert(calls.some(url=>url.includes("date=2026-12-30")));
   check("commute cutoff, delay, cancellation and empty results");
-  console.log("9 regression scenarios passed (simulated DOM/network; no live endpoints or visual browser).");
+  const planned=run(`chooseCommute([
+    {departure:"2026-12-30T06:00:00+03:00",arrival:"2026-12-30T07:40:00+03:00"},
+    {departure:"2026-12-30T06:40:00+03:00",arrival:"2026-12-30T08:05:00+03:00"}
+  ],"2026-12-30","08:30",15,10,Date.parse("2026-12-30T06:26:00+03:00"),10,5)`);
+  assert.equal(planned,null,"cannot catch a train if the home departure deadline passed");
+  const exact=run(`chooseCommute([
+    {departure:"2026-12-30T06:40:00+03:00",arrival:"2026-12-30T08:05:00+03:00"}
+  ],"2026-12-30","08:30",15,10,Date.parse("2026-12-30T06:25:00+03:00"),10,5)`);
+  assert.equal(exact.leave,Date.parse("2026-12-30T06:25:00+03:00"));
+  assert.equal(exact.reachStation,Date.parse("2026-12-30T06:35:00+03:00"));
+  assert.equal(exact.reachCampus,Date.parse("2026-12-30T08:20:00+03:00"));
+  assert.match(run('commuteClock(Date.parse("2026-12-29T23:55:00+03:00"),"2026-12-30")'),/29\.12\.2026 23:55/);
+  assert.equal(run('chooseCommute([],"2026-12-30","08:30",15,10,Date.now(),-1,5)'),null);
+  assert.equal(el("commuteHome").value,"10");
+  assert.equal(el("commuteBoard").value,"5");
+  run(`trainSegments=[{departure:"2026-12-30T08:00:00+03:00",arrival:"2026-12-30T09:30:00+03:00"}];trainLastUpdated=new Date();renderCommute()`);
+  assert.match(el("commuteTimeline").textContent,/Выйти из дома не позднее 07:45/);
+  assert.match(el("commuteTimeline").textContent,/Примерно в вузе 09:45/);
+  el("commuteHome").value="20";el("commuteHome").dispatchEvent({type:"input"});
+  assert.match(el("commuteTimeline").textContent,/07:35/);
+  assert.equal(JSON.parse(saved).settings.commuteHome,20);
+  el("commuteHome").value="";el("commuteHome").dispatchEvent({type:"input"});
+  assert.equal(el("commuteSearch").disabled,true);
+  assert.equal(el("commuteTimeline").classList.contains("hidden"),true);
+  assert.equal(JSON.parse(saved).settings.commuteHome,20);
+  run("syncCommuteFields();renderCommute()");
+  assert.equal(el("commuteHome").value,"20");
+  el("trainSwap").click();
+  assert.equal(el("commuteTimeline").classList.contains("hidden"),true);
+  check("door-to-campus timing, boarding buffer, Moscow date boundary, persistence and route invalidation");
+  const reverse=run(`chooseReturn([
+    {departure:"2026-12-30T11:50:00+03:00",arrival:"2026-12-30T13:10:00+03:00"},
+    {departure:"2026-12-30T12:05:00+03:00",arrival:"2026-12-30T13:00:00+03:00"},
+    {departure:"2026-12-30T11:59:00+03:00",arrival:"2026-12-30T12:30:00+03:00",cancelled:true}
+  ],"2026-12-30","11:40",[10,5,15,10],Date.parse("2026-12-30T11:35:00+03:00"))`);
+  assert.equal(reverse.reachHome,Date.parse("2026-12-30T13:10:00+03:00"));
+  assert.equal(reverse.departure,Date.parse("2026-12-30T12:05:00+03:00"));
+  const oldFrom=run("trainSearchState.fromCode"),oldTo=run("trainSearchState.toCode");
+  await run("searchReturn()");
+  assert(calls.some(url=>url.includes("from="+oldTo+"&to="+oldFrom+"&date=2026-12-30")));
+  assert.equal(run("trainSearchState.fromCode"),oldFrom);
+  assert.match(run('assistantLocalReply("Какие пары?")'),/Геодезия/);
+  const oldCalls=calls.length;await run('assistantSendMessage("Какие пары?")');
+  assert.equal(calls.length,oldCalls);
+  assert.match(el("assistantMessages").textContent,/Геодезия/);
+  const nav=document.querySelectorAll("[data-page-target]");
+  nav.find(x=>x.dataset.pageTarget==="study").click();
+  assert.equal(el("page-study").classList.contains("page-hidden"),false);
+  assert.equal(el("page-trains").classList.contains("page-hidden"),true);
+  assert.equal(JSON.parse(saved).settings.appPage,"study");
+  el("trainCollapseToggle").click();
+  assert.equal(el("page-study").classList.contains("page-hidden"),false);
+  check("return route, offline helper, independent page navigation");
+  console.log("11 regression scenarios passed (simulated DOM/network).");
 })().catch(err=>{console.error(err);process.exitCode=1;});
