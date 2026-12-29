@@ -595,12 +595,55 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
  .commute-timeline{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}
 .commute-step{gap:10px;font-size:13px}.commute-step strong{text-align:right;font-variant-numeric:tabular-nums;flex:none}.commute-step:first-child{color:var(--green);font-weight:700}
 .commute-timeline.hidden{display:none}
+/* Independent pages; layout constraints keep every label in its own card. */
+.app-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:80;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px;margin:0 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px #211b3511}
+.app-nav button{min-width:0;min-height:54px;padding:5px 2px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-size:clamp(10px,2.7vw,13px);line-height:1.2;font-weight:650;overflow-wrap:anywhere;white-space:normal}
+.app-nav button span{font-size:20px;line-height:1.15}
+.app-nav button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.app-page{min-width:0;max-width:100%;scroll-margin-top:85px;overflow-wrap:anywhere}
+.app-page.page-hidden{display:none!important}
+.app-page :where(.card,.achievement-panel,.assistant-shell,.train-module,.tm-search-card,.tm-train-card,.tm-favorite-card){min-width:0;max-width:100%}
+.app-page :where(.row,.tm-header,.tm-header-actions,.tm-train-top,.tm-results-heading,.achievement-panel-title,.achievements-hero-top){flex-wrap:wrap}
+.app-page :where(.row,.tm-header,.tm-header-actions,.tm-train-top,.tm-results-heading,.achievement-panel-title,.achievements-hero-top)>*{min-width:0;max-width:100%}
+.app-page :where(.tm-suggestion strong,.tm-suggestion small,.tm-favorite-open strong,.tm-favorite-open span,.tm-train-route,.tm-route-summary,.tm-detail,.tm-platform,.tm-status,.achievement-card p,.achievement-card strong,.note){white-space:normal;overflow-wrap:anywhere}
+.tm-favorite-open strong,.tm-favorite-open span{overflow:visible;text-overflow:clip}
+.tm-input{padding-right:56px}
+.tm-times{flex-wrap:wrap;gap:8px;max-width:100%}.tm-time{white-space:nowrap;letter-spacing:-.02em}
+.tm-duration{white-space:normal;max-width:100%}
+.tm-collapse-btn,.tm-search-btn,.ruz-load-actions .btn,.activity-panel .btn,.assistant-quick-prompts button{height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding-top:10px;padding-bottom:10px}
+.commute-step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:start}
+.commute-step strong{max-width:100%;overflow-wrap:anywhere}
+.assistant-quick-prompts button[aria-pressed="true"]{border-color:#b9a5ff;background:#6045a0;color:white}
+.assistant-quick-prompts button:disabled{opacity:.5}
+.home-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-overview .section-title,.home-summary{grid-column:1/-1;margin:0}.home-summary{padding:10px 0;overflow-wrap:anywhere}.home-overview button{min-width:0;white-space:normal;overflow-wrap:anywhere;height:auto;min-height:44px}
+.app-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:430px){
+ .app-nav{gap:2px;padding:4px}
+ .tm-header{align-items:flex-start;gap:8px}
+ .tm-header-actions{justify-content:flex-end;flex:1}
+ .tm-collapse-btn{white-space:normal;padding:7px;line-height:1.2}
+ .tm-train-top{align-items:flex-start;gap:7px}
+ .tm-duration{font-size:12px}
+ .tm-date-input{max-width:100%}
+ .tm-results-section,.tm-favorites-section{scroll-margin-top:86px}
+ .activity-panel .btn{max-width:100%}
+ .assistant-composer textarea{font-size:16px}
+}
+@media(max-width:350px){.app-nav button{font-size:10px}.app-nav button span{font-size:18px}.fields{grid-template-columns:minmax(0,1fr)}.commute-step{grid-template-columns:minmax(0,1fr)}.commute-step strong{text-align:left}.achievement-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top"><div><div class="brand">PERSONAL TRACKER</div><h1>Мой ритм<span style="color:var(--accent)">.</span></h1><div class="sub">Дисциплина каждый день — без перегруза.</div></div><div class="top-right"><div class="date" id="todayLabel"></div><button class="site-theme" id="themeToggle" type="button" aria-label="Включить тёмную тему" title="Переключить тему">☾</button><button class="site-reload" id="siteReloadBtn" type="button" aria-label="Перезагрузить сайт" title="Перезагрузить сайт">↻</button></div></header>
 
+<nav class="app-nav" aria-label="Разделы Мой ритм">
+  <button type="button" data-page-target="home" aria-controls="page-home" aria-pressed="false"><span aria-hidden="true">⌂</span>Главная</button>
+  <button type="button" data-page-target="trains" aria-controls="page-trains" aria-pressed="true"><span aria-hidden="true">↔</span>Поезда</button>
+  <button type="button" data-page-target="study" aria-controls="page-study" aria-pressed="false"><span aria-hidden="true">▤</span>Учёба</button>
+  <button type="button" data-page-target="assistant" aria-controls="page-assistant" aria-pressed="false"><span aria-hidden="true">✦</span>Помощник</button>
+  <button type="button" data-page-target="settings" aria-controls="page-settings" aria-pressed="false"><span aria-hidden="true">⚙</span>Настройки</button>
+</nav>
+<div class="app-page" id="page-trains" data-app-page="trains">
 <section id="trainModule" class="train-module" data-theme="light" aria-labelledby="trainTitle">
   <header class="tm-header">
     <div class="tm-brand">
@@ -609,7 +652,7 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
     </div>
     <div class="tm-header-actions">
       <span class="tm-live" id="trainDataStatus"><i></i> Ожидает поиска</span>
-      <button class="tm-collapse-btn" type="button" id="trainCollapseToggle" aria-expanded="true">К расписанию учёбы ↓</button>
+      <button class="tm-collapse-btn" type="button" id="trainCollapseToggle" aria-controls="page-study">К учёбе</button>
       <button class="tm-icon-btn" type="button" id="trainFavoriteToggle" aria-label="Добавить маршрут в избранное" title="Избранное">☆</button>
       
     </div>
@@ -694,6 +737,8 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
   </nav>
 </section>
 
+</div>
+<div class="app-page" id="page-study" data-app-page="study">
   <div class="section-title" id="studyScheduleTitle">Расписание ГУЗ</div>
 <section class="card">
   <div class="ruz-view-switch" role="group" aria-label="Вид расписания">
@@ -745,22 +790,36 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
     <div id="commuteTimeline" class="commute-timeline hidden" aria-live="polite"></div>
     <button class="btn secondary" type="button" id="commuteSearch">Подобрать электричку</button>
   </section>
+  <section id="returnCommute" class="achievement-panel hidden" aria-labelledby="returnTitle">
+    <strong id="returnTitle">Домой после пар</strong>
+    <p class="note" role="status" id="returnStatus"></p>
+    <div id="returnTimeline" class="commute-timeline hidden" aria-live="polite"></div>
+    <button class="btn secondary" type="button" id="returnSearch">Подобрать обратную электричку</button>
+  </section>
   <div id="schedule" aria-busy="false"><div class="empty">Выбери группу и загрузи расписание.</div></div>
 </section>
 
+</div>
+<div class="app-page" id="page-assistant" data-app-page="assistant">
   <div class="assistant-heading">
     <div class="assistant-kicker">ТВОЙ ЦИФРОВОЙ ПОМОЩНИК</div><div class="section-title">Помощник</div>
     <div class="assistant-subtitle">Помощник по расписанию и возможностям «Моего ритма».</div>
   </div>
   <section class="assistant-shell" aria-label="Пространство помощника">
-    <div class="assistant-topline"><span class="assistant-status-dot" id="assistantStatusDot"></span><span id="assistantStatusText">Подключаем сервер помощника</span><span class="assistant-beta">AI</span></div>
+    <div class="assistant-topline"><span class="assistant-status-dot" id="assistantStatusDot"></span><span id="assistantStatusText">Локальный помощник</span></div>
     <div class="assistant-welcome assistant-welcome-compact"><div class="assistant-orb" aria-hidden="true"><span>✦</span></div>
       <div class="assistant-welcome-title">Привет! Чем помочь?</div>
       <p>Я помощник «Моего ритма». Могу объяснить функции сайта и помочь разобраться с твоим расписанием.</p>
     </div>
+    <div class="assistant-quick-prompts" role="group" aria-label="Режим помощника">
+      <button type="button" id="assistantLocalMode" aria-pressed="true">Локально</button>
+      <button type="button" id="assistantCloudMode" aria-pressed="false" disabled>ИИ Llama</button>
+    </div>
     <div class="assistant-quick-prompts">
       <button type="button" data-assistant-prompt="Что ты умеешь делать на этом сайте?">Что ты умеешь?</button>
       <button type="button" data-assistant-prompt="Помоги разобраться с моим расписанием.">Моё расписание</button>
+      <button type="button" data-assistant-prompt="Когда выходить из дома?">Выход из дома</button>
+      <button type="button" data-assistant-prompt="Когда я буду дома после пар?">Домой после пар</button>
       <button type="button" data-assistant-prompt="Объясни, как пользоваться разделом электричек.">Электрички</button>
     </div>
     <div class="assistant-messages" id="assistantMessages" role="log" aria-live="polite" aria-label="Сообщения помощника">
@@ -770,12 +829,20 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
       <textarea id="assistantInput" rows="1" maxlength="2000" placeholder="Напиши сообщение…" aria-label="Твоё сообщение"></textarea>
       <button type="submit" id="assistantSend" aria-label="Отправить сообщение">↑</button>
     </form>
-    <div class="assistant-footnote" id="assistantFootnote">Для работы нужен Cloudflare Worker с серверным секретом Gemini. Ключ не хранится на сайте.</div>
+    <div class="assistant-footnote" id="assistantFootnote">Локальный режим отвечает по данным сайта без внешнего ИИ. Режим Llama отправляет вопрос и ограниченный контекст в Cloudflare, только после выбора этого режима.</div>
   </section>
 
 
 
 
+</div>
+<div class="app-page" id="page-home" data-app-page="home">
+  <section class="card home-overview" aria-label="Сегодня">
+    <div class="section-title">Сегодня</div>
+    <div id="homeStudySummary" class="home-summary">Расписание ещё загружается.</div>
+    <button class="btn secondary" type="button" id="homeStudyLink">Открыть учёбу</button>
+    <button class="btn secondary" type="button" id="homeTrainLink">Открыть электрички</button>
+  </section>
   <div class="achievements-head">
     <div><div class="achievements-kicker">ТВОЯ ИСТОРИЯ ДВИЖЕНИЯ</div><div class="section-title">Мои достижения</div><div class="achievements-sub">Не соревнование с другими — твой личный прогресс.</div></div>
     <span aria-hidden="true" style="font-size:27px">✦</span>
@@ -813,12 +880,15 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
     <div class="achievement-grid" id="achievementGrid" aria-live="polite"></div>
   </section>
 
+</div>
+<div class="app-page" id="page-settings" data-app-page="settings">
   <div class="section-title">Настройки и резервная копия</div>
   <section class="card">
     <div class="actions"><button class="btn secondary" id="exportBtn">Экспортировать данные</button><button class="btn secondary" id="importBtn">Импортировать</button><input type="file" id="importFile" accept="application/json" class="hidden"></div>
     <p class="note">Прогресс хранится в памяти браузера на этом iPhone. Не очищай данные сайта/браузера, иначе локальный прогресс может удалиться. Регулярно делай экспорт резервной копии. Чтобы данные были доступны на другом устройстве, понадобится синхронизация через отдельную базу или аккаунт.</p>
   </section>
-  <div class="footer">Мой ритм · личный трекер · данные остаются у тебя на устройстве</div>
+</div>
+  <div class="footer">Мой ритм · личный трекер</div>
 </div>
 <script>
 
@@ -1091,16 +1161,23 @@ function chooseCommute(segments,date,start,walk,buffer,now=Date.now(),home=0,boa
   return best;
 }
 function renderCommute(){
+  renderHomeSummary();renderReturn();
   const panel=document.getElementById("commute");
   const lessons=ruzWeekData[ruzSelectedDate];
   const first=lessons?.[0];
   const start=first?.start;
   const enabled=ruzHasLoaded&&!ruzLoading&&ruzViewMode==="day"&&start&&
     lessons.every(x=>x.start)&&Date.parse(ruzSelectedDate+"T"+start+":00+03:00")>Date.now();
-  panel.classList.toggle("hidden",!enabled);
+  panel.classList.toggle("hidden",!enabled&&!returnPlan());
   const timeline=document.getElementById("commuteTimeline");
   timeline.replaceChildren();timeline.classList.add("hidden");
-  if(!enabled)return;
+  const morningButton=document.getElementById("commuteSearch");
+  morningButton.classList.toggle("hidden",!enabled);
+  if(!enabled){
+    document.getElementById("commuteTitle").textContent="Время дороги";
+    document.getElementById("commuteStatus").textContent="";
+    return;
+  }
   const route=trainSearchState,button=document.getElementById("commuteSearch");
   const ready=route.fromCode&&route.toCode&&route.fromCode!==route.toCode;
   const status=document.getElementById("commuteStatus");
@@ -1127,8 +1204,77 @@ function renderCommute(){
   }
   timeline.classList.remove("hidden");
 }
+let returnRequest=null,returnData=null;
+function returnPlan(){
+  const lessons=ruzWeekData[ruzSelectedDate];
+  if(!ruzHasLoaded||ruzLoading||ruzViewMode!=="day"||!lessons?.length||!lessons.every(x=>x.end)||ruzSelectedDate<moscowDate())return null;
+  const end=lessons.map(x=>x.end).sort().at(-1);
+  const route=trainSearchState,values=commuteFieldValues();
+  return {date:ruzSelectedDate,end,route,values,key:JSON.stringify([ruzSelectedDate,route.fromCode,route.toCode]),
+    ready:!!(route.fromCode&&route.toCode&&route.fromCode!==route.toCode)};
+}
+function chooseReturn(segments,date,end,values,now=Date.now()){
+  if(!values||values.length!==4||!values.every(validCommuteMinutes))return null;
+  const [home,board,walk]=values.map(Number);
+  const finish=Date.parse(date+"T"+end+":00+03:00");
+  if(!Number.isFinite(finish))return null;
+  const leave=Math.max(finish,now),earliest=leave+(walk+board)*60000;
+  let best=null;
+  for(const trip of segments){
+    if(!trip||trainIsCancelled(trip))continue;
+    const departure=Date.parse(trip.departure),arrival=Date.parse(trip.arrival),delay=Math.max(0,Number(trip.delay_minutes||0))*60000;
+    if(departure<earliest||!Number.isFinite(departure)||!Number.isFinite(arrival)||!Number.isFinite(delay)||arrival<departure||moscowDate(new Date(departure))!==date)continue;
+    const candidate={departure,arrival:arrival+delay,leave,reachStation:leave+walk*60000,reachHome:arrival+delay+home*60000};
+    if(!best||candidate.reachHome<best.reachHome||candidate.reachHome===best.reachHome&&candidate.departure<best.departure)best=candidate;
+  }
+  return best;
+}
+function renderReturn(){
+  const panel=document.getElementById("returnCommute"),timeline=document.getElementById("returnTimeline"),status=document.getElementById("returnStatus"),button=document.getElementById("returnSearch");
+  const plan=returnPlan();
+  if(returnRequest&&returnRequest.key!==plan?.key){returnRequest.controller.abort();returnRequest=null;}
+  if(returnData&&returnData.key!==plan?.key)returnData=null;
+  panel.classList.toggle("hidden",!plan);
+  timeline.replaceChildren();timeline.classList.add("hidden");
+  if(!plan)return;
+  document.getElementById("returnTitle").textContent="Домой после последней пары · "+plan.end+" МСК";
+  button.disabled=!!returnRequest||!plan.values;
+  button.textContent=plan.ready?"Подобрать обратную электричку":"Выбрать станции";
+  if(!plan.ready){status.textContent="Выбери маршрут от дома до вуза в разделе электричек.";return;}
+  const prefix=plan.route.to+" → "+plan.route.from+" · ";
+  if(!plan.values){status.textContent=prefix+"Укажи корректное время дороги в блоке «К первой паре».";return;}
+  if(returnRequest){status.textContent=prefix+"Загружаем обратные рейсы…";return;}
+  if(!returnData){status.textContent=prefix+"Проверь направление и подбери рейс.";return;}
+  if(returnData.error){status.textContent=prefix+returnData.error;return;}
+  const best=chooseReturn(returnData.segments,plan.date,plan.end,plan.values);
+  if(!best){status.textContent=prefix+"Нет подходящих рейсов на выбранную дату. Проверь следующий день отдельно.";return;}
+  status.textContent=prefix+"Самый ранний расчётный приезд домой среди загруженных рейсов. Время МСК.";
+  for(const [label,time] of [["Выйти из вуза",best.leave],["Быть на станции",best.reachStation],["Электричка отправляется",best.departure],["Прибытие на станцию",best.arrival],["Примерно дома",best.reachHome]]){
+    const row=document.createElement("div");row.className="row commute-step";
+    trainAppendText(row,"span","",label);trainAppendText(row,"strong","",commuteClock(time,plan.date));timeline.appendChild(row);
+  }
+  timeline.classList.remove("hidden");
+}
+async function searchReturn(){
+  const plan=returnPlan();
+  if(!plan)return;
+  if(!plan.ready){trainSetCollapsed(false);return;}
+  if(!plan.values||returnRequest)return;
+  const controller=new AbortController(),request={key:plan.key,controller};returnRequest=request;returnData=null;
+  const timeout=setTimeout(()=>controller.abort(),18000);
+  renderReturn();
+  try{
+    const params=new URLSearchParams({from:plan.route.toCode,to:plan.route.fromCode,date:plan.date});
+    const response=await fetch(TRAINS_API+"/?"+params.toString(),{signal:controller.signal});
+    const payload=await response.json().catch(()=>null);
+    if(!response.ok||!Array.isArray(payload?.segments)||!payload.segments.every(x=>x&&Number.isFinite(Date.parse(x.departure))&&Number.isFinite(Date.parse(x.arrival))))throw Error("Не удалось получить обратное расписание.");
+    if(returnRequest===request)returnData={key:plan.key,segments:payload.segments};
+  }catch(error){if(returnRequest===request)returnData={key:plan.key,error:"Не удалось загрузить обратные рейсы. Повтори поиск."};}
+  finally{clearTimeout(timeout);if(returnRequest===request){returnRequest=null;renderReturn();}}
+}
 function initCommute(){
   syncCommuteFields();
+  document.getElementById("returnSearch").addEventListener("click",searchReturn);
   for(const id of Object.keys(COMMUTE_DEFAULTS)){
     const field=document.getElementById(id);
     field.addEventListener("input",()=>{
@@ -1162,12 +1308,12 @@ function renderRuzWeek(){
   const tabs=document.getElementById("ruzDayTabs"),grid=document.getElementById("ruzMonthGrid"),host=document.getElementById("schedule");
   // Полностью заменяем содержимое при каждом рендере: таймер обновляет шкалу каждую минуту,
   // поэтому без очистки карточки дней и пары накапливались при прокрутке.
-  renderCommute();
-  if(ruzLoading||!ruzHasLoaded)return;
+  if(ruzLoading||!ruzHasLoaded){renderCommute();return;}
   host.replaceChildren();
   const anchor=document.getElementById("ruzDate").value||moscowDate(),monday=mondayOf(anchor);
   const weekDates=Array.from({length:7},(_,i)=>addDays(monday,i));
   if(!ruzSelectedDate||(ruzViewMode!=="month"&&!weekDates.includes(ruzSelectedDate)))ruzSelectedDate=anchor;
+  renderCommute();
   updateRuzViewButtons();
   const period=document.getElementById("ruzPeriodTitle");
   period.textContent=ruzViewMode==="month"?new Date(anchor.slice(0,7)+"-01T12:00:00").toLocaleDateString("ru-RU",{month:"long",year:"numeric"}):ruzViewMode==="week"?new Date(monday+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"})+" — "+new Date(addDays(monday,6)+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"}):new Date(ruzSelectedDate+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
@@ -1318,20 +1464,38 @@ function trainSetTheme(){
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute("content",theme==="dark"?"#111925":"#f5f7fa");
 }
-function trainSetCollapsed(collapsed,scroll=true){
-  const module=document.getElementById("trainModule");
-  const button=document.getElementById("trainCollapseToggle");
-  if(!module||!button)return;
-  module.classList.toggle("is-collapsed",!!collapsed);
-  button.textContent=collapsed?"Показать электрички ↑":"К расписанию учёбы ↓";
-  button.setAttribute("aria-expanded",collapsed?"false":"true");
-  button.title=collapsed?"Развернуть расписание электричек":"Свернуть электрички и перейти к учёбе";
-  data.settings.trainCollapsed=!!collapsed;
-  save();
-  if(scroll){
-    const target=document.getElementById(collapsed?"studyScheduleTitle":"trainModule");
-    if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+const APP_PAGES=["home","trains","study","assistant","settings"];
+function appSetPage(page,scroll=true){
+  if(!APP_PAGES.includes(page))page="trains";
+  for(const panel of document.querySelectorAll("[data-app-page]")){
+    const active=panel.dataset.appPage===page;
+    panel.classList.toggle("page-hidden",!active);
+    panel.setAttribute("aria-hidden",String(!active));
   }
+  for(const button of document.querySelectorAll("[data-page-target]")){
+    const active=button.dataset.pageTarget===page;
+    button.setAttribute("aria-pressed",String(active));
+  }
+  data.settings.appPage=page;
+  save();
+  if(scroll)document.getElementById("page-"+page)?.scrollIntoView({block:"start"});
+}
+function renderHomeSummary(){
+  const host=document.getElementById("homeStudySummary"),today=moscowDate();
+  if(ruzLoading||!ruzHasLoaded||!Array.isArray(ruzWeekData[today])){host.textContent="Расписание на сегодня не загружено.";return;}
+  const lessons=ruzWeekData[today];
+  const next=lessons.find(x=>x.start&&Date.parse(today+"T"+x.start+":00+03:00")>Date.now());
+  host.textContent=next?"Следующая пара: "+next.start+" МСК · "+next.subject:lessons.length?"Занятий сегодня: "+lessons.length+". Проверь расписание.":"Сегодня занятий нет по загруженному расписанию.";
+}
+function initAppPages(){
+  document.getElementById("homeStudyLink").addEventListener("click",()=>appSetPage("study"));
+  document.getElementById("homeTrainLink").addEventListener("click",()=>appSetPage("trains"));
+  for(const button of document.querySelectorAll("[data-page-target]"))button.addEventListener("click",()=>appSetPage(button.dataset.pageTarget));
+  appSetPage(data.settings.appPage||"trains",false);
+}
+function trainSetCollapsed(collapsed,scroll=true){
+  document.getElementById("trainModule").classList.remove("is-collapsed");
+  if(scroll)appSetPage(collapsed?"study":"trains");
 }
 function trainSetStatus(state,label){
   const el=document.getElementById("trainDataStatus");
@@ -1865,7 +2029,7 @@ function initTrainModule(){
   if(!document.getElementById("trainModule"))return;
   trainSetTheme();
   trainSetCollapsed(!!data.settings.trainCollapsed,false);
-  document.getElementById("trainCollapseToggle").addEventListener("click",()=>trainSetCollapsed(!document.getElementById("trainModule").classList.contains("is-collapsed")));
+  document.getElementById("trainCollapseToggle").addEventListener("click",()=>appSetPage("study"));
   trainSyncInputs();
   trainBindStation("trainFrom","from");
   trainBindStation("trainTo","to");
@@ -2040,10 +2204,10 @@ function initAchievements(){
 }
 document.getElementById("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-rhythm-backup.json";a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
-document.getElementById("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!isRecord(obj)||!isRecord(obj.days)||!isRecord(obj.settings)||!Object.values(obj.days).every(day=>isRecord(day)&&(!day.checks||isRecord(day.checks)))||(obj.settings.routes!==undefined&&(!Array.isArray(obj.settings.routes)||!obj.settings.routes.every(isRecord))))throw Error();data=obj;save();syncCommuteFields();const saved=data.settings.trainSearch||{},legacy=Array.isArray(data.settings.routes)&&data.settings.routes.length?data.settings.routes[0]:{};trainSearchState={from:saved.from||legacy.from||"",fromCode:saved.fromCode||legacy.fromCode||"",fromMeta:saved.fromMeta||legacy.fromMeta||"",to:saved.to||legacy.to||"",toCode:saved.toCode||legacy.toCode||"",toMeta:saved.toMeta||legacy.toMeta||"",date:saved.date||localDate()};trainResetResults("Резервная копия восстановлена. Выполните поиск, чтобы загрузить актуальные данные.");trainSyncInputs();trainRenderFavorites();trainUpdateFavoriteButton();trainSetTheme();trainSetCollapsed(!!data.settings.trainCollapsed,false);document.getElementById("ruzGroup").value=data.settings.ruzGroup||"Г.ПГ.26.С1";document.getElementById("ruzSubgroup").value=data.settings.ruzSubgroup||"";document.getElementById("ruzDate").value=moscowDate();ruzViewMode=dataViewMode();loadRuzWeek();alert("Резервная копия загружена")}catch(err){alert("Не удалось прочитать файл резервной копии")}};
+document.getElementById("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!isRecord(obj)||!isRecord(obj.days)||!isRecord(obj.settings)||!Object.values(obj.days).every(day=>isRecord(day)&&(!day.checks||isRecord(day.checks)))||(obj.settings.routes!==undefined&&(!Array.isArray(obj.settings.routes)||!obj.settings.routes.every(isRecord))))throw Error();data=obj;save();syncCommuteFields();const saved=data.settings.trainSearch||{},legacy=Array.isArray(data.settings.routes)&&data.settings.routes.length?data.settings.routes[0]:{};trainSearchState={from:saved.from||legacy.from||"",fromCode:saved.fromCode||legacy.fromCode||"",fromMeta:saved.fromMeta||legacy.fromMeta||"",to:saved.to||legacy.to||"",toCode:saved.toCode||legacy.toCode||"",toMeta:saved.toMeta||legacy.toMeta||"",date:saved.date||localDate()};trainResetResults("Резервная копия восстановлена. Выполните поиск, чтобы загрузить актуальные данные.");trainSyncInputs();trainRenderFavorites();trainUpdateFavoriteButton();trainSetTheme();trainSetCollapsed(false,false);appSetPage(data.settings.appPage||"trains",false);document.getElementById("ruzGroup").value=data.settings.ruzGroup||"Г.ПГ.26.С1";document.getElementById("ruzSubgroup").value=data.settings.ruzSubgroup||"";document.getElementById("ruzDate").value=moscowDate();ruzViewMode=dataViewMode();loadRuzWeek();alert("Резервная копия загружена")}catch(err){alert("Не удалось прочитать файл резервной копии")}};
 document.getElementById("todayLabel").textContent=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
 document.getElementById("siteReloadBtn").addEventListener("click",()=>window.location.reload());
-trainSetTheme();initAchievements();renderStats();initTrainModule();initCommute();
+trainSetTheme();initAchievements();renderStats();initTrainModule();initCommute();initAppPages();
 document.getElementById("ruzGroup").value=data.settings.ruzGroup||"Г.ПГ.26.С1";
 document.getElementById("ruzSubgroup").value=data.settings.ruzSubgroup||"";
 document.getElementById("ruzDate").value=moscowDate();
@@ -2060,10 +2224,45 @@ updateRuzViewButtons();
 loadRuzGroups().then(()=>{if(ruzAutoLoadPending&&document.getElementById("ruzGroup").value.trim())loadRuzWeek();});
 setInterval(()=>{if(ruzHasLoaded&&!ruzLoading)renderRuzWeek();if(trainSegments.length&&!trainSearchController)trainRenderSegments();renderStats();},60000);
 
-/* Подключение ИИ-помощника. API-ключ хранится только в Cloudflare Worker. */
+/* Локальный помощник и опциональный Workers AI, без браузерного API-ключа. */
 const ASSISTANT_API="https://moy-ritm-assistant.maks-zavalnitskiy.workers.dev";
 let assistantHistory=[];
-let assistantBusy=false;
+let assistantBusy=false,assistantCloudReady=false,assistantCloudSelected=false;
+function assistantLocalReply(message){
+ const q=message.toLocaleLowerCase("ru").replace(/ё/g,"е");
+ if(/домой|после пар|буду дома|обратн/.test(q)){
+   const plan=returnPlan();
+   if(!plan)return "Выбери день с занятиями в расписании ГУЗ. Для обратной поездки нужен конец последней пары.";
+   if(!returnData||returnData.key!==plan.key||returnData.error)return "Последняя пара заканчивается в "+plan.end+" МСК. Нажми «Подобрать обратную электричку», чтобы загрузить рейсы.";
+   const best=chooseReturn(returnData.segments,plan.date,plan.end,plan.values);
+   return best?"После пары в "+plan.end+" МСК отправление в "+commuteClock(best.departure,plan.date)+", дома примерно в "+commuteClock(best.reachHome,plan.date)+" МСК. Проверь актуальность рейса.":"Подходящих обратных рейсов среди загруженных нет или время дороги не заполнено.";
+ }
+ if(/выход|выех|успеть|к первой/.test(q)){
+   const lessons=ruzWeekData[ruzSelectedDate],first=lessons?.[0],values=commuteFieldValues();
+   if(!ruzHasLoaded||ruzLoading||!first?.start||!lessons.every(x=>x.start))return "Сначала загрузи расписание ГУЗ и выбери день с первой парой.";
+   if(!values)return "Заполни время дороги и запаса целыми минутами.";
+   if(!trainLastUpdated||trainSearchState.date!==ruzSelectedDate)return "Первая пара в "+first.start+" МСК. Укажи станции и нажми «Подобрать электричку».";
+   const [home,board,walk,buffer]=values,best=chooseCommute(trainSegments,ruzSelectedDate,first.start,walk,buffer,Date.now(),home,board);
+   return best?"Выйди из дома не позднее "+commuteClock(best.leave,ruzSelectedDate)+" МСК, электричка в "+commuteClock(best.departure,ruzSelectedDate)+". Проверь актуальность рейса.":"Среди загруженных рейсов нет подходящих.";
+ }
+ if(/расписани|пары|заняти|учеб/.test(q)){
+   const date=/сегодня/.test(q)?moscowDate():/завтра/.test(q)?addDays(moscowDate(),1):ruzSelectedDate;
+   const lessons=ruzWeekData[date];
+   if(!ruzHasLoaded||ruzLoading||!Array.isArray(lessons))return "Расписание на нужный день не загружено. Открой РУЗ и обнови данные.";
+   return date.split("-").reverse().join(".")+": "+(lessons.length?lessons.map(x=>(x.start||"Время не указано")+" — "+x.subject).join("; "):"занятий в загруженном расписании нет.")+" Время МСК.";
+ }
+ if(/электрич|поезд|станци/.test(q))return "Выбери обе станции из подсказок, дату и нажми «Найти электрички». Для поездки к паре используй «Подобрать электричку», а для обратной дороги — «Подобрать обратную электричку».";
+ if(/достиж|серия|активност/.test(q))return "Активных дней по данным сайта: "+Object.values(data.days||{}).filter(day=>Object.values(day?.checks||{}).some(Boolean)).length+". Отмечай ежедневную активность в разделе достижений.";
+ if(/умееш|возможност|привет|помоги/.test(q))return "Я локальный помощник: умею показать загруженное расписание, подсказать поездку к первой паре, обратный путь и активность. Это не языковая модель; для свободного диалога выбери ИИ Llama, когда он доступен.";
+ return "В локальном режиме я отвечаю только о расписании, дороге, электричках и достижениях. Для других вопросов нужен режим ИИ Llama.";
+}
+function assistantSwitchMode(cloud){
+ assistantCloudSelected=cloud&&assistantCloudReady;
+ document.getElementById("assistantLocalMode").setAttribute("aria-pressed",String(!assistantCloudSelected));
+ document.getElementById("assistantCloudMode").setAttribute("aria-pressed",String(assistantCloudSelected));
+ assistantSetStatus("ready",assistantCloudSelected?"ИИ Llama · Cloudflare":"Локальный помощник");
+ document.getElementById("assistantFootnote").textContent=assistantCloudSelected?"Вопрос, история и ограниченный контекст сайта передаются Cloudflare. Не отправляй личные или секретные данные.":"Локальный режим: без языковой модели, внешних запросов и дополнительных расходов. "+(assistantCloudReady?"ИИ Llama доступен по кнопке.":"ИИ Llama пока не подключён.");
+}
 function assistantSetStatus(state,message){
  const dot=document.getElementById("assistantStatusDot"),label=document.getElementById("assistantStatusText");
  if(!dot||!label)return;
@@ -2088,10 +2287,11 @@ function assistantBuildContext(){
  const completed=Object.values(days).reduce((sum,day)=>sum+Object.values(day&&day.checks||{}).filter(Boolean).length,0);
  return {
   app:"Мой ритм",
-  currentDate:localDate(),
+  currentDate:moscowDate(),
   selectedStudyGroup:group?group.value.trim():"",
   visibleStudySchedule:schedule?(schedule.innerText||"").slice(0,10000):"",
-  visibleTrainInfo:train?(train.innerText||"").slice(0,5000):"",
+  visibleTrainInfo:train?(train.innerText||"").slice(0,3000):"",
+  plannedCommute:[document.getElementById("commuteTimeline"),document.getElementById("returnTimeline")].map(x=>(x?.textContent||"").slice(0,1000)),
   achievements:{completedActions:completed,activeDays:Object.values(days).filter(day=>Object.values(day&&day.checks||{}).some(Boolean)).length},
   availableSections:["Расписание ГУЗ/РУЗ","Пригородные электрички и избранные маршруты","Мои достижения","Настройки темы","Резервное копирование"],
   capabilitiesNote:"Ассистент пока работает в режиме чтения и консультаций. Он не может менять данные или выполнять действия на сайте."
@@ -2099,47 +2299,45 @@ function assistantBuildContext(){
 }
 async function assistantCheckHealth(){
  try{
-  const response=await fetch(ASSISTANT_API+"/health",{method:"GET"});
-  if(!response.ok)throw Error("Сервер не ответил");
+  const response=await fetch(ASSISTANT_API+"/health",{method:"GET",signal:AbortSignal.timeout(8000)});
   const result=await response.json();
-  if(!result.ok)throw Error("Сервер помощника пока недоступен");
-  if(!result.configured){
-   assistantSetStatus("error","Нужно добавить API-ключ");
-   document.getElementById("assistantFootnote").textContent="Worker доступен, но Gemini ещё не настроен. Добавь секрет GEMINI_API_KEY в Cloudflare → Workers & Pages → moy-ritm-assistant → Settings → Variables and Secrets, затем выполни Deploy.";
-   return;
-  }
-  if(result.provider!=="Gemini"||result.mode!=="text-only")throw Error("Сервер работает в неожиданном режиме");
-  assistantSetStatus("ready","Gemini подключён");
-  document.getElementById("assistantFootnote").textContent="Gemini подключён. Ключ хранится только в Cloudflare Secret. Помощник отвечает текстом; история диалога не сохраняется после закрытия вкладки.";
- }catch(error){
-  assistantSetStatus("error","Сервер ещё не подключён");
-  document.getElementById("assistantFootnote").textContent="Интерфейс готов. Для запуска нужно развернуть Worker и добавить GEMINI_API_KEY из Google AI Studio в его секреты.";
- }
+  assistantCloudReady=Boolean(response.ok&&result.ok&&result.configured&&result.provider==="Workers AI"&&result.mode==="text-only"&&result.freePlanConfirmed===true);
+ }catch(error){assistantCloudReady=false;}
+ document.getElementById("assistantCloudMode").disabled=!assistantCloudReady;
+ assistantSwitchMode(false);
 }
 async function assistantSendMessage(text){
- const message=String(text||"").trim();
+ const message=String(text||"").trim().slice(0,2000);
  if(!message||assistantBusy)return;
  assistantBusy=true;
  const input=document.getElementById("assistantInput"),send=document.getElementById("assistantSend");
  assistantAddMessage("user",message);
- assistantHistory.push({role:"user",content:message});
- if(assistantHistory.length>12)assistantHistory=assistantHistory.slice(-12);
  input.value="";send.disabled=true;
  const pending=assistantAddMessage("assistant","Думаю над ответом…",true);
+ const useCloud=assistantCloudSelected&&assistantCloudReady;
+ document.getElementById("assistantLocalMode").disabled=true;
+ document.getElementById("assistantCloudMode").disabled=true;
  try{
-  const response=await fetch(ASSISTANT_API+"/assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:assistantHistory,context:assistantBuildContext()})});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw Error(result.error||"Не удалось связаться с помощником ("+response.status+")");
-  if(!result.reply)throw Error("Сервер вернул пустой ответ");
-  pending.body.textContent=result.reply;pending.item.classList.remove("assistant-message-pending");
-  assistantHistory.push({role:"assistant",content:result.reply});
-  assistantSetStatus("ready","Помощник на связи");
+  let reply;
+  if(useCloud){
+   assistantHistory.push({role:"user",content:message});
+   assistantHistory=assistantHistory.slice(-6);
+   const response=await fetch(ASSISTANT_API+"/assistant",{method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(25000),body:JSON.stringify({messages:assistantHistory,context:assistantBuildContext()})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||typeof result.reply!=="string"||!result.reply.trim())throw Error("ИИ недоступен");
+   reply=result.reply;
+   assistantHistory.push({role:"assistant",content:reply});
+   pending.item.classList.remove("assistant-message-pending");
+  }else reply=assistantLocalReply(message);
+  pending.body.textContent=reply;
  }catch(error){
-  pending.body.textContent=error.message||"Не удалось отправить сообщение. Попробуй ещё раз.";
-  pending.item.classList.remove("assistant-message-pending");
-  assistantSetStatus("error","Нет соединения с помощником");
+  assistantHistory=[];assistantSwitchMode(false);
+  pending.body.textContent="ИИ недоступен. Ответ локального помощника: "+assistantLocalReply(message);
  }finally{
+  pending.item.classList.remove("assistant-message-pending");
   assistantBusy=false;send.disabled=false;input.focus();
+  document.getElementById("assistantLocalMode").disabled=false;
+  document.getElementById("assistantCloudMode").disabled=!assistantCloudReady;
   document.getElementById("assistantMessages").scrollTop=document.getElementById("assistantMessages").scrollHeight;
  }
 }
@@ -2149,7 +2347,9 @@ function initAssistant(){
  form.addEventListener("submit",event=>{event.preventDefault();assistantSendMessage(input.value)});
  document.querySelectorAll("[data-assistant-prompt]").forEach(button=>button.addEventListener("click",()=>assistantSendMessage(button.dataset.assistantPrompt)));
  input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();form.requestSubmit()}});
- assistantCheckHealth();
+ document.getElementById("assistantLocalMode").addEventListener("click",()=>{assistantHistory=[];assistantSwitchMode(false);});
+ document.getElementById("assistantCloudMode").addEventListener("click",()=>assistantSwitchMode(true));
+ assistantSwitchMode(false);assistantCheckHealth();
 }
 
 initAssistant();

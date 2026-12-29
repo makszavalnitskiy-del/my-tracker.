@@ -1,66 +1,19 @@
-# Бесплатный текстовый ИИ-помощник «Мой ритм»
+# Помощник «Мой ритм»: Cloudflare Workers AI (Llama)
 
-Worker — защищённый серверный мост между GitHub Pages и Gemini API. Используется модель `gemini-2.5-flash` в бесплатном тарифе Gemini API. Генерация изображений отключена; помощник отвечает только текстом.
+Используется `@cf/meta/llama-3.1-8b-instruct-fp8-fast`, без Gemini и без отдельного API-ключа. Локальный помощник на сайте работает без языковой модели, сервера и расходов. Облачный режим отключён до ручного подтверждения тарифа.
 
-## Настройка Gemini API
+## Активировать исключительно на Workers Free
 
-1. Открой Google AI Studio: https://aistudio.google.com/app/apikey
-2. Создай API key для проекта Google AI Studio.
-3. Открой Cloudflare Dashboard → **Workers & Pages** → Worker **moy-ritm-assistant**.
-4. В **Settings** → **Variables and Secrets** → **Add** добавь переменную типа **Secret**:
-   - Name: `GEMINI_API_KEY`
-   - Value: твой ключ Google AI Studio.
-5. Сохрани и выполни Deploy (если Cloudflare попросит).
+1. В Cloudflare Dashboard проверь тариф **Workers Free** (не Workers Paid), отсутствие платных AI Gateway-кредитов и платёжной тарификации. Если это невозможно подтвердить, НЕ продолжай.
+2. У Worker `moy-ritm-assistant` настрой Workers AI binding с именем `AI` (в репозитории есть пример `[ai]` в wrangler.toml).
+3. Только после проверки тарифа добавь обычную runtime-переменную `AI_FREE_CONFIRMED=true` в Settings → Variables and Secrets. Это ручное подтверждение, а не техническая проверка тарифа. Перед изменением тарифа её нужно удалить.
+4. Разверни worker.js. Не запускай реальные AI-запросы через локальный wrangler dev — они расходуют квоту.
+5. Проверь /health: provider Workers AI, configured true, freePlanConfirmed true. На сайте выбери «ИИ Llama» вручную. В случае ошибки или исчерпания квоты сайт вернётся в локальный режим; повторных автоматических запросов нет.
 
-**Не отправляй ключ в чат и не добавляй его в GitHub или код сайта.** Он должен храниться только как Cloudflare Secret.
+На Workers Free квота 10 000 Neurons в сутки; сверх неё запросы завершаются ошибками. На Workers Paid сверх квоты возможны расходы, поэтому использовать его нельзя.
+Лимит приложения в памяти Worker best-effort, не является аутентификацией или глобальным лимитом. CORS проверяет origin браузера, но не защищает от подделки заголовков вне браузера. Не использовать как публичный коммерческий API без отдельной аутентификации. История не хранится на сервере приложения. В облачный режим передаются вопрос, несколько сообщений и ограниченный контекст сайта только после выбора режима. Не отправляй секреты.
 
-## Развёртывание Worker (если он ещё не создан)
-
-1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Create Worker**.
-2. Назови Worker точно `moy-ritm-assistant`.
-3. Открой **Edit code**, замени содержимое кодом из `worker.js` и нажми **Deploy**.
-4. Добавь секрет `GEMINI_API_KEY` по инструкции выше и снова разверни Worker.
-
-Ожидаемый адрес: `https://moy-ritm-assistant.maks-zavalnitskiy.workers.dev`. Если адрес отличается, обнови `ASSISTANT_API` в `index.html`.
-
-## Проверка
-
-Открой:
-
-`https://moy-ritm-assistant.maks-zavalnitskiy.workers.dev/health`
-
-После настройки ожидается ответ с `"ok":true`, `"configured":true`, `"mode":"text-only"` и `"provider":"Gemini"`.
-
-Затем открой сайт «Мой ритм» и обнови его через Ctrl+F5.
-
-## Бесплатный тариф и ограничения
-
-- Используется Gemini API с бесплатным тарифом; доступные модели и лимиты Google может менять. При достижении лимита ответы временно перестанут приходить до сброса квоты.
-- Не подключай платный тариф Google Cloud и не добавляй платёжные данные, если хочешь строго бесплатное использование.
-- У бесплатного тарифа Google может использовать запросы для улучшения продуктов — не отправляй в помощник чувствительные данные.
-- Cloudflare Worker использует бесплатный тариф в пределах его лимитов.
-- История сообщений хранится только в памяти открытой вкладки. Постоянная серверная история не создаётся.
-- Помощник работает в режиме чтения: видит переданное расписание, информацию об электричках и статистику достижений, но пока не изменяет данные сайта.
-- Telegram-бот в дальнейшем сможет обращаться к тому же API-слою после добавления аутентификации пользователей и общих серверных операций.
-
-Официальные материалы:
-- Gemini API: https://ai.google.dev/gemini-api/docs
-- Тарифы: https://ai.google.dev/gemini-api/docs/pricing
-- Google AI Studio: https://aistudio.google.com/
-
-
-## Рекомендуемое развёртывание без копирования кода
-
-Worker можно подключить напрямую к GitHub, чтобы Cloudflare автоматически публиковал обновления из репозитория:
-
-1. Cloudflare Dashboard → **Workers & Pages** → **Create application** → **GitHub**.
-2. Выбери репозиторий `makszavalnitskiy-del/my-tracker.` и ветку `main`.
-3. В настройках сборки укажи **Root directory**: `assistant-worker`.
-4. **Build command** оставь пустой; **Deploy command**: `npx wrangler deploy`.
-5. Имя Worker должно быть точно `moy-ritm-assistant` — оно задано в `wrangler.toml`.
-6. Нажми **Save and Deploy**. Если Worker уже существует, подключение GitHub настраивается в его **Settings → Builds → Connect**.
-7. После подключения добавь runtime-секрет `GEMINI_API_KEY` в **Settings → Variables and Secrets** (тип **Secret**) и выполни Deploy.
-
-После этого новые коммиты в `main` смогут автоматически развёртываться через Workers Builds. Секрет Gemini добавляется именно в runtime **Variables and Secrets**, а не в build variables. Не помещай ключ в GitHub.
-
-Документация Cloudflare: https://developers.cloudflare.com/workers/ci-cd/builds/ и https://developers.cloudflare.com/workers/configuration/secrets/
+Данные и расписание предоставляются только в режиме чтения. ИИ может ошибаться; точные времена проверяй в расписании. 
+Официальная документация:
+- https://developers.cloudflare.com/workers-ai/platform/pricing/
+- https://developers.cloudflare.com/workers-ai/configuration/bindings/
