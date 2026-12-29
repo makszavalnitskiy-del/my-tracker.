@@ -730,6 +730,15 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
     <button class="btn ruz-load-main" id="ruzLoadBtn">Загрузить расписание</button>
   </div>
   <div class="note" id="ruzStatus" role="status" style="margin-top:10px">Загружаем список групп РУЗ…</div>
+  <section id="commute" class="achievement-panel hidden" aria-labelledby="commuteTitle">
+    <strong id="commuteTitle">К первой паре</strong>
+    <div class="fields" style="margin-top:8px">
+      <div><label class="tiny" for="commuteWalk">От станции, мин</label><input id="commuteWalk" class="field" type="number" inputmode="numeric" min="0" max="180" required></div>
+      <div><label class="tiny" for="commuteBuffer">Запас, мин</label><input id="commuteBuffer" class="field" type="number" inputmode="numeric" min="0" max="180" required></div>
+    </div>
+    <p class="note" role="status" id="commuteStatus"></p>
+    <button class="btn secondary" type="button" id="commuteSearch">Подобрать электричку</button>
+  </section>
   <div id="schedule" aria-busy="false"><div class="empty">Выбери группу и загрузи расписание.</div></div>
 </section>
 
@@ -947,7 +956,7 @@ function updateRuzViewButtons(){
 function clearRuzSelection(message){
   ruzAutoLoadPending=false;
   if(ruzRequest)ruzRequest.abort();ruzRequest=null;
-  ruzWeekData={};ruzDateErrors={};ruzHasLoaded=false;ruzLoading=false;
+  ruzWeekData={};ruzDateErrors={};ruzHasLoaded=false;ruzLoading=false;renderCommute();
   const host=document.getElementById("schedule"),button=document.getElementById("ruzLoadBtn");
   host.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent=message;host.appendChild(empty);
   host.setAttribute("aria-busy","false");button.disabled=false;button.textContent="Загрузить расписание";
@@ -970,7 +979,7 @@ async function loadRuzWeek(){
   const request=new AbortController();ruzRequest=request;
   const timeout=setTimeout(()=>request.abort(),25000);
   const mode=ruzViewMode;
-  ruzLoading=true;ruzHasLoaded=false;ruzWeekData={};ruzDateErrors={};
+  ruzLoading=true;ruzHasLoaded=false;ruzWeekData={};ruzDateErrors={};renderCommute();
   updateRuzViewButtons();button.disabled=true;button.textContent="Загружаем…";
   status.textContent="Получаем расписание из кэша РУЗ…";
   host.setAttribute("aria-busy","true");
@@ -1039,6 +1048,69 @@ async function loadRuzWeek(){
     }
   }
 }
+function chooseCommute(segments,date,start,walk,buffer,now=Date.now()){
+  const deadline=Date.parse(date+"T"+start+":00+03:00")-(walk+buffer)*60000;
+  let best=null;
+  for(const trip of segments){
+    if(!trip||trainIsCancelled(trip))continue;
+    const departure=Date.parse(trip.departure),arrival=Date.parse(trip.arrival);
+    const delay=Math.max(0,Number(trip.delay_minutes||0))*60000;
+    if(departure>now&&moscowDate(new Date(departure))===date&&arrival>=departure&&arrival+delay<=deadline&&(!best||departure>best.departure)){
+      best={departure,arrival:arrival+delay,trip};
+    }
+  }
+  return best;
+}
+function renderCommute(){
+  const panel=document.getElementById("commute");
+  const lessons=ruzWeekData[ruzSelectedDate];
+  const first=lessons?.[0];
+  const start=first?.start;
+  const enabled=ruzHasLoaded&&!ruzLoading&&ruzViewMode==="day"&&start&&
+    lessons.every(x=>x.start)&&Date.parse(ruzSelectedDate+"T"+start+":00+03:00")>Date.now();
+  panel.classList.toggle("hidden",!enabled);
+  if(!enabled)return;
+  const route=trainSearchState,button=document.getElementById("commuteSearch");
+  const ready=route.fromCode&&route.toCode&&route.fromCode!==route.toCode;
+  const status=document.getElementById("commuteStatus");
+  document.getElementById("commuteTitle").textContent="К первой паре в "+start+" МСК";
+  button.disabled=!!trainSearchController;
+  button.textContent=ready?"Подобрать электричку":"Выбрать станции";
+  if(!ready){status.textContent="Выбери маршрут до станции рядом с вузом.";return;}
+  const prefix=route.from+" → "+route.to+" · "+ruzSelectedDate.split("-").reverse().join(".")+" · ";
+  const walk=document.getElementById("commuteWalk"),buffer=document.getElementById("commuteBuffer");
+  if(![walk,buffer].every(field=>field.value!==""&&Number.isInteger(+field.value)&&+field.value>=0&&+field.value<=180)){
+    status.textContent=prefix+"Введи целые минуты от 0 до 180.";button.disabled=true;return;
+  }
+  if(route.date!==ruzSelectedDate||!trainLastUpdated){
+    status.textContent=prefix+(trainSearchController?"Ищем рейсы…":"Проверь направление и запусти поиск на этот день.");return;
+  }
+  const best=chooseCommute(trainSegments,route.date,start,+walk.value,+buffer.value);
+  const clock=t=>new Date(t).toLocaleTimeString("ru-RU",{timeZone:MOSCOW_TIME_ZONE,hour:"2-digit",minute:"2-digit"});
+  status.textContent=prefix+(best?"Последний подходящий рейс по расписанию "+clock(best.departure)+" → "+clock(best.arrival)+" МСК. В вузе примерно в "+clock(best.arrival+walk.value*60000)+".":"Среди загруженных рейсов подходящих отправлений не осталось.");
+}
+function initCommute(){
+  for(const id of ["commuteWalk","commuteBuffer"]){
+    const field=document.getElementById(id);
+    field.value=String(data.settings[id]??(id==="commuteWalk"?15:10));
+    field.addEventListener("input",()=>{
+      if(field.value!==""&&field.validity.valid){data.settings[id]=Number(field.value);save();}
+      renderCommute();
+    });
+  }
+  document.getElementById("commuteSearch").addEventListener("click",async()=>{
+    const route=trainSearchState;
+    if(!route.fromCode||!route.toCode||route.fromCode===route.toCode){
+      trainSetCollapsed(false);return;
+    }
+    const date=ruzSelectedDate;
+    route.date=date;trainResetResults();trainSyncInputs();
+    const search=trainSearch(),controller=trainSearchController;
+    renderCommute();await search;
+    if(!trainLastUpdated&&controller?.signal.aborted!==true&&!trainSearchController&&date===ruzSelectedDate&&route.date===date)
+      document.getElementById("commuteStatus").textContent=document.getElementById("trainSearchMessage").textContent;
+  });
+}
 function shiftRuzPeriod(direction){
   const input=document.getElementById("ruzDate"),date=input.value||moscowDate();
   if(ruzViewMode==="month"){
@@ -1052,6 +1124,7 @@ function renderRuzWeek(){
   const tabs=document.getElementById("ruzDayTabs"),grid=document.getElementById("ruzMonthGrid"),host=document.getElementById("schedule");
   // Полностью заменяем содержимое при каждом рендере: таймер обновляет шкалу каждую минуту,
   // поэтому без очистки карточки дней и пары накапливались при прокрутке.
+  renderCommute();
   if(ruzLoading||!ruzHasLoaded)return;
   host.replaceChildren();
   const anchor=document.getElementById("ruzDate").value||moscowDate(),monday=mondayOf(anchor);
@@ -1311,7 +1384,7 @@ function trainSetSearchBusy(busy){
 function trainResetResults(message){
   if(trainSearchController)trainSearchController.abort();
   trainSearchController=null;trainSetSearchBusy(false);
-  trainLastUpdated=null;
+  trainLastUpdated=null;renderCommute();
   trainSegments=[];
   trainCurrentFilter="all";
   const summary=document.getElementById("trainRouteSummary");
@@ -1714,7 +1787,7 @@ async function trainSearch(){
   const timer=setTimeout(()=>controller.abort(),18000);
   const route={...trainSearchState};
   trainSegments=[];trainCurrentFilter="all";trainLastUpdated=null;trainUpdateFilterButtons();
-  trainSetSearchBusy(true);message.textContent="Запрашиваем расписание…";
+  renderCommute();trainSetSearchBusy(true);message.textContent="Запрашиваем расписание…";
   document.getElementById("trainUpdated").textContent="Обновляем данные…";
   document.getElementById("trainRouteSummary").classList.add("hidden");
   trainSetEmpty("Загружаем расписание","Получаем отправления для выбранного маршрута.","…");
@@ -1747,7 +1820,7 @@ async function trainSearch(){
     trainSetEmpty("Не удалось загрузить расписание","Проверьте соединение и повторите поиск.","!");
   }finally{
     clearTimeout(timer);
-    if(trainSearchController===controller){trainSearchController=null;trainSetSearchBusy(false);}
+    if(trainSearchController===controller){trainSearchController=null;trainSetSearchBusy(false);renderCommute();}
   }
 }
 function initTrainModule(){
@@ -1932,7 +2005,7 @@ document.getElementById("importBtn").onclick=()=>document.getElementById("import
 document.getElementById("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!isRecord(obj)||!isRecord(obj.days)||!isRecord(obj.settings)||!Object.values(obj.days).every(day=>isRecord(day)&&(!day.checks||isRecord(day.checks)))||(obj.settings.routes!==undefined&&(!Array.isArray(obj.settings.routes)||!obj.settings.routes.every(isRecord))))throw Error();data=obj;save();const saved=data.settings.trainSearch||{},legacy=Array.isArray(data.settings.routes)&&data.settings.routes.length?data.settings.routes[0]:{};trainSearchState={from:saved.from||legacy.from||"",fromCode:saved.fromCode||legacy.fromCode||"",fromMeta:saved.fromMeta||legacy.fromMeta||"",to:saved.to||legacy.to||"",toCode:saved.toCode||legacy.toCode||"",toMeta:saved.toMeta||legacy.toMeta||"",date:saved.date||localDate()};trainResetResults("Резервная копия восстановлена. Выполните поиск, чтобы загрузить актуальные данные.");trainSyncInputs();trainRenderFavorites();trainUpdateFavoriteButton();trainSetTheme();trainSetCollapsed(!!data.settings.trainCollapsed,false);document.getElementById("ruzGroup").value=data.settings.ruzGroup||"Г.ПГ.26.С1";document.getElementById("ruzSubgroup").value=data.settings.ruzSubgroup||"";document.getElementById("ruzDate").value=moscowDate();ruzViewMode=dataViewMode();loadRuzWeek();alert("Резервная копия загружена")}catch(err){alert("Не удалось прочитать файл резервной копии")}};
 document.getElementById("todayLabel").textContent=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
 document.getElementById("siteReloadBtn").addEventListener("click",()=>window.location.reload());
-trainSetTheme();initAchievements();renderStats();initTrainModule();
+trainSetTheme();initAchievements();renderStats();initTrainModule();initCommute();
 document.getElementById("ruzGroup").value=data.settings.ruzGroup||"Г.ПГ.26.С1";
 document.getElementById("ruzSubgroup").value=data.settings.ruzSubgroup||"";
 document.getElementById("ruzDate").value=moscowDate();
