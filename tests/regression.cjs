@@ -198,5 +198,23 @@ const check=name=>console.log("PASS",name);
   check("route switch abort and malformed train response");
   el("themeToggle").click();assert.equal(document.body.dataset.theme,"dark");
   check("theme toggle");
-  console.log("8 regression scenarios passed (simulated DOM/network; no live endpoints or visual browser).");
+  const best=run(`chooseCommute([
+    {departure:"2026-12-30T06:00:00+03:00",arrival:"2026-12-30T07:40:00+03:00"},
+    {departure:"2026-12-30T06:40:00+03:00",arrival:"2026-12-30T08:05:00+03:00"},
+    {departure:"2026-12-30T06:45:00+03:00",arrival:"2026-12-30T08:05:00+03:00",delay_minutes:1},
+    {departure:"2026-12-30T06:50:00+03:00",arrival:"2026-12-30T08:04:00+03:00",cancelled:true}
+  ],"2026-12-30","08:30",15,10)`);
+  assert.equal(best.departure,Date.parse("2026-12-30T06:40:00+03:00"));
+  assert.equal(run('chooseCommute([],"2026-12-30","08:30",15,10)'),null);
+  badTrain=false;
+  el("ruzGroup").value=group;
+  days["2026-12-30"]=[lesson];
+  el("ruzDate").value="2026-12-30";
+  await run("loadRuzWeek()");
+  assert.equal(el("commute").classList.contains("hidden"),false);
+  el("commuteSearch").click();await flush();
+  assert.equal(el("trainDate").value,"2026-12-30");
+  assert(calls.some(url=>url.includes("date=2026-12-30")));
+  check("commute cutoff, delay, cancellation and empty results");
+  console.log("9 regression scenarios passed (simulated DOM/network; no live endpoints or visual browser).");
 })().catch(err=>{console.error(err);process.exitCode=1;});
