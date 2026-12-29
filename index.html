@@ -401,11 +401,11 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
 .tm-suggestion-message{padding:12px;color:var(--tm-muted);font-size:12px}
 .tm-control-row{display:flex;align-items:flex-end;gap:20px;margin-top:18px}
 .tm-date-block{min-width:0}
-.tm-date-choices{display:flex;align-items:center;gap:7px}
+.tm-date-choices{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .tm-chip,.tm-calendar{height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border:1px solid var(--tm-line);border-radius:11px;background:var(--tm-card);color:var(--tm-text);font-size:12px;font-weight:750;cursor:pointer}
 .tm-chip.active{background:var(--tm-blue-soft);border-color:var(--tm-blue);color:var(--tm-blue)}
 .tm-calendar{width:44px;padding:0;font-size:18px}
-.tm-date-input{width:44px;height:44px;min-height:44px;margin-left:-51px;opacity:0;cursor:pointer}
+.tm-date-input{appearance:none;-webkit-appearance:none;min-width:0;width:142px;height:44px;min-height:44px;border:1px solid var(--tm-line);border-radius:11px;padding:0 9px;background:var(--tm-card);color:var(--tm-text);font-size:13px;font-weight:650;cursor:pointer;color-scheme:light}.train-module[data-theme="dark"] .tm-date-input{color-scheme:dark}
 .tm-filter-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:17px}
 .tm-filter-row .tm-control-label{margin:0}
 .tm-filter-group{display:flex;flex-wrap:wrap;gap:5px;padding:4px;background:var(--tm-bg);border:1px solid var(--tm-line);border-radius:12px}
@@ -582,6 +582,16 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
 .assistant-status-dot.is-ready{background:#6ee7b7;box-shadow:0 0 10px #6ee7b7}.assistant-status-dot.is-error{background:#fb7185;box-shadow:0 0 10px #fb7185}.assistant-message-pending{opacity:.65}
 @media(max-width:390px){.assistant-message{max-width:94%}.assistant-quick-prompts button{font-size:10px;padding:7px 9px}}
 
+.activity-panel{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.activity-panel>div{flex:1;min-width:0}
+.activity-panel .tiny{margin-top:4px;line-height:1.35}
+.activity-panel .btn{min-height:44px;flex-shrink:0;max-width:45%;font-size:13px}
+.activity-panel .btn[aria-pressed="true"]{background:var(--surface-soft);border:1px solid var(--green);color:var(--green)}
+/* Даты без данных отличаются от подтверждённых свободных дней. */
+.ruz-day-strip button.ruz-unavailable,.ruz-month-grid button.ruz-unavailable{border-style:dashed;border-color:var(--muted)}
+.ruz-day-strip button.ruz-unavailable .ruz-daynum,.ruz-month-grid button.ruz-unavailable{color:var(--muted)}
+.ruz-day-strip button.ruz-unavailable.selected,.ruz-month-grid button.ruz-unavailable.selected{border-color:var(--accent)}
+@media(max-width:390px){.tm-date-input{width:130px;padding:0 7px}}
 </style>
 </head>
 <body>
@@ -634,7 +644,6 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
         <div class="tm-date-choices">
           <button class="tm-chip active" type="button" data-train-date="today">Сегодня</button>
           <button class="tm-chip" type="button" data-train-date="tomorrow">Завтра</button>
-          <label class="tm-calendar" for="trainDate" title="Выбрать дату">▦</label>
           <input id="trainDate" class="tm-date-input" type="date" aria-label="Дата поездки">
         </div>
       </div>
@@ -711,22 +720,22 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
       </select>
     </div>
     <div>
-      <label class="tiny" for="ruzDate">Дата недели</label>
+      <label class="tiny" for="ruzDate">Дата</label>
       <input id="ruzDate" class="field" type="date">
     </div>
   </div>
   <div class="ruz-load-actions" style="margin-top:12px">
     <button class="btn secondary" id="ruzTodayBtn">Эта неделя</button>
-    <button class="btn secondary" id="ruzGapsBtn" type="button">Свободные окна</button>
+    <button class="btn secondary" id="ruzGapsBtn" type="button" aria-pressed="false">Свободные окна</button>
     <button class="btn ruz-load-main" id="ruzLoadBtn">Загрузить расписание</button>
   </div>
   <div class="note" id="ruzStatus" role="status" style="margin-top:10px">Загружаем список групп РУЗ…</div>
-  <div id="schedule"><div class="empty">Выбери группу и загрузи расписание.</div></div>
+  <div id="schedule" aria-busy="false"><div class="empty">Выбери группу и загрузи расписание.</div></div>
 </section>
 
   <div class="assistant-heading">
     <div class="assistant-kicker">ТВОЙ ЦИФРОВОЙ ПОМОЩНИК</div><div class="section-title">Помощник</div>
-    <div class="assistant-subtitle">Будущее место для ChatGPT или бота, который будет знать возможности «Моего ритма».</div>
+    <div class="assistant-subtitle">Помощник по расписанию и возможностям «Моего ритма».</div>
   </div>
   <section class="assistant-shell" aria-label="Пространство помощника">
     <div class="assistant-topline"><span class="assistant-status-dot" id="assistantStatusDot"></span><span id="assistantStatusText">Подключаем сервер помощника</span><span class="assistant-beta">AI</span></div>
@@ -746,7 +755,7 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
       <textarea id="assistantInput" rows="1" maxlength="2000" placeholder="Напиши сообщение…" aria-label="Твоё сообщение"></textarea>
       <button type="submit" id="assistantSend" aria-label="Отправить сообщение">↑</button>
     </form>
-    <div class="assistant-footnote" id="assistantFootnote">Для работы нужен сервер Cloudflare Worker и секретный ключ OpenAI. Ключ не хранится на сайте.</div>
+    <div class="assistant-footnote" id="assistantFootnote">Для работы нужен Cloudflare Worker с серверным секретом Gemini. Ключ не хранится на сайте.</div>
   </section>
 
 
@@ -762,13 +771,17 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
       <div class="achievement-count"><strong id="achievementUnlocked">0/10</strong><span>открыто</span></div>
     </div>
     <div class="achievement-progress"><i id="achievementOverallBar" style="width:0%"></i></div>
-    <div class="achievement-next" id="achievementNext">Начни с любой задачи — это будет первый шаг.</div>
+    <div class="achievement-next" id="achievementNext">Отметь первый шаг — он станет частью твоего ритма.</div>
+  </section>
+  <section class="achievement-panel activity-panel" aria-label="Отметка активности">
+    <div><strong>Активность сегодня</strong><div class="tiny" id="activityTodayStatus">Отметь, что сегодня сделал шаг к своей цели.</div></div>
+    <button class="btn" type="button" id="activityTodayBtn" aria-pressed="false">Отметить</button>
   </section>
   <div class="achievement-stats" aria-label="Статистика активности">
-    <div class="achievement-stat"><strong id="totalDone">0</strong><span>выполнено задач</span></div>
+    <div class="achievement-stat"><strong id="totalDone">0</strong><span>отмечено действий</span></div>
     <div class="achievement-stat"><strong id="activeDays">0</strong><span>активных дней</span></div>
     <div class="achievement-stat"><strong id="streak">0</strong><span>дней подряд</span></div>
-    <div class="achievement-stat"><strong id="weekRate">0%</strong><span>за последние 7 дней</span></div>
+    <div class="achievement-stat"><strong id="weekRate">0/7</strong><span>активных дней за неделю</span></div>
   </div>
   <section class="achievement-panel">
     <div class="achievement-panel-title"><strong>Следы твоего ритма</strong><span>последние 28 дней</span></div>
@@ -797,10 +810,31 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
 const RUZ_DATA_BASE="data/ruz/";
 let ruzGroups=[];
 let ruzWeekData={};
+let ruzDateErrors={};
+let ruzLoading=false;
+let ruzRequest=null;
+let ruzGroupsReady=false;
+let ruzHasLoaded=false;
+let ruzAutoLoadPending=true;
+const MOSCOW_TIME_ZONE="Europe/Moscow";
+function moscowParts(now=new Date()){
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:MOSCOW_TIME_ZONE,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
+  return Object.fromEntries(parts.map(part=>[part.type,part.value]));
+}
+function moscowDate(now=new Date()){
+  const p=moscowParts(now);return p.year+"-"+p.month+"-"+p.day;
+}
+function moscowMinute(now=new Date()){
+  const p=moscowParts(now);return Number(p.hour)*60+Number(p.minute);
+}
+function ruzErrorText(date){
+  const error=ruzDateErrors[date];
+  return error==="missing"?"Нет данных в кэше на эту дату.":error?"Не удалось загрузить данные на эту дату.":"Данные на эту дату ещё не загружены.";
+}
 let ruzSelectedDate="";
 let ruzShowGaps=false;
 let ruzViewMode=dataViewMode();
-function dataViewMode(){try{return JSON.parse(localStorage.getItem("myRhythmTrackerV1"))?.settings?.ruzViewMode||"day"}catch(e){return "day"}}
+function dataViewMode(){try{const mode=JSON.parse(localStorage.getItem("myRhythmTrackerV1"))?.settings?.ruzViewMode;return ["day","week","month"].includes(mode)?mode:"day"}catch(e){return "day"}}
 
 function mondayOf(value){
   const d=new Date(value+"T12:00:00");
@@ -819,7 +853,7 @@ function apiArray(value){
       if(Array.isArray(value[key]))return value[key];
     }
   }
-  return [];
+  throw new Error("Некорректный формат данных РУЗ");
 }
 function apiGroupName(value){
   return String(value.groupName??value.groupNumber??value.name??value.title??value.group??"").trim();
@@ -845,7 +879,7 @@ function apiLesson(value){
   const numberEnd=value.lessonNumberEnd??numberStart;
   const start=PAIR_TIMES[Number(numberStart)]?.[0]||"";
   const end=PAIR_TIMES[Number(numberEnd)]?.[1]||"";
-  const pair=numberStart?(start&&end?start+"–"+end:pairClock(numberStart)):"Время не указано";
+  const pair=numberStart?(start&&end?start+"–"+end:(numberStart===numberEnd?numberStart+"-я пара · время уточняется":numberStart+"–"+numberEnd+" пары · время уточняется")):"Время не указано";
   const subject=value.discipline??value.disciplineName??value.subjectName??value.courseName??value.name??"Занятие";
   const type=value.kindOfWork??value.lessonTypeName??value.typeName??value.lessonType??value.type??"";
   const room=value.auditorium??value.auditoriumName??value.roomName??value.room??"";
@@ -859,9 +893,9 @@ function apiLesson(value){
 function clockMinutes(value){if(!value)return null;const parts=value.split(":").map(Number);return parts[0]*60+parts[1];}
 function renderRuzLiveProgress(lessons){
   const host=document.getElementById("ruzLiveProgress");if(!host)return;
-  const now=new Date(),today=localDate();
+  const today=moscowDate();
   if(ruzSelectedDate!==today){host.innerHTML='<div class="tiny muted">Шкала времени появится для текущего дня.</div>';return;}
-  const minute=now.getHours()*60+now.getMinutes(),timed=lessons.filter(x=>x.start&&x.end).sort((a,b)=>a.start.localeCompare(b.start));
+  const minute=moscowMinute(),timed=lessons.filter(x=>x.start&&x.end).sort((a,b)=>a.start.localeCompare(b.start));
   if(!timed.length){host.innerHTML='<div class="tiny muted">Для этих пар пока нет точного времени.</div>';return;}
   const current=timed.find(x=>minute>=clockMinutes(x.start)&&minute<clockMinutes(x.end));
   if(current){
@@ -872,85 +906,141 @@ function renderRuzLiveProgress(lessons){
   if(next){const wait=clockMinutes(next.start)-minute;host.innerHTML='<div class="live-caption"><strong>Следующая: '+next.order+' пара</strong><span>'+next.start+'–'+next.end+'</span></div><div class="live-track"><i style="width:0%"></i></div><div class="live-foot"><span>До начала '+wait+' мин</span><span>Пока свободное время</span></div>';}
   else{const last=timed[timed.length-1];host.innerHTML='<div class="live-caption"><strong>Занятия на сегодня закончились</strong><span>Последняя пара: '+last.end+'</span></div><div class="live-track"><i style="width:100%"></i></div><div class="live-foot"><span>Все пары завершены</span><span>Хорошего отдыха!</span></div>';}
 }
-async function readRuzJson(path){
-  const response=await fetch(RUZ_DATA_BASE+path+"?v="+Date.now(),{cache:"no-store"});
-  if(!response.ok)throw Error("Кэш РУЗ пока не обновлён ("+response.status+")");
+async function readRuzJson(path,signal){
+  const response=await fetch(RUZ_DATA_BASE+path,{cache:"no-cache",signal});
+  if(!response.ok){
+    const error=new Error("Кэш РУЗ недоступен ("+response.status+")");
+    error.missing=response.status===404;throw error;
+  }
   return response.json();
 }
 async function loadRuzGroups(){
   const status=document.getElementById("ruzStatus");
   try{
-    ruzGroups=apiArray(await readRuzJson("groups.json"));
+    ruzGroups=apiArray(await readRuzJson("groups.json",AbortSignal.timeout(15000)));
+    ruzGroupsReady=ruzGroups.length>0;
     const list=document.getElementById("ruzGroups");
-    list.innerHTML="";
+    list.replaceChildren();
     ruzGroups.forEach(group=>{
       const name=apiGroupName(group);
       if(!name)return;
       const option=document.createElement("option");
-      option.value=name;
-      list.appendChild(option);
+      option.value=name;list.appendChild(option);
     });
-    status.textContent=ruzGroups.length
-      ?"Список групп загружен. Выбери свою группу и нажми «Загрузить расписание»."
-      :"Кэш групп пуст. Можно указать группу вручную.";
+    if(!ruzHasLoaded&&!ruzLoading)status.textContent=ruzGroupsReady
+      ?"Список групп загружен. Выбери группу и нажми «Загрузить расписание»."
+      :"Список групп пуст. Можно указать группу вручную.";
   }catch(error){
-    status.textContent="Не удалось загрузить кэш групп: "+error.message+". Проверь GitHub Actions.";
+    if(!ruzHasLoaded&&!ruzLoading)status.textContent="Список групп недоступен. Можно указать название вручную и загрузить расписание.";
   }
 }
 function selectedRuzGroup(){
   const name=document.getElementById("ruzGroup").value.trim().toLocaleLowerCase("ru");
   return ruzGroups.find(group=>apiGroupName(group).toLocaleLowerCase("ru")===name)||null;
 }
+function updateRuzViewButtons(){
+  document.querySelectorAll("[data-ruz-view]").forEach(button=>{
+    const active=button.dataset.ruzView===ruzViewMode;
+    button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
+  });
+}
+function clearRuzSelection(message){
+  ruzAutoLoadPending=false;
+  if(ruzRequest)ruzRequest.abort();ruzRequest=null;
+  ruzWeekData={};ruzDateErrors={};ruzHasLoaded=false;ruzLoading=false;
+  const host=document.getElementById("schedule"),button=document.getElementById("ruzLoadBtn");
+  host.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent=message;host.appendChild(empty);
+  host.setAttribute("aria-busy","false");button.disabled=false;button.textContent="Загрузить расписание";
+  document.getElementById("ruzDayTabs").replaceChildren();
+  document.getElementById("ruzMonthGrid").replaceChildren();
+  document.getElementById("ruzPeriodTitle").textContent="Выбранный период";
+  document.getElementById("ruzStatus").textContent=message;
+}
 async function loadRuzWeek(){
+  ruzAutoLoadPending=false;
   const name=document.getElementById("ruzGroup").value.trim();
   const subgroup=document.getElementById("ruzSubgroup").value;
-  const anchor=document.getElementById("ruzDate").value||localDate();
+  const anchor=document.getElementById("ruzDate").value||moscowDate();
   const monday=mondayOf(anchor),status=document.getElementById("ruzStatus");
   const host=document.getElementById("schedule"),button=document.getElementById("ruzLoadBtn");
-  if(!name){status.textContent="Сначала укажи учебную группу.";return;}
-  button.disabled=true;button.textContent="Загружаем…";
-  status.textContent="Получаем расписание из обновляемого кэша РУЗ…";
+  if(!name){clearRuzSelection("Сначала укажи учебную группу.");return;}
+  const selected=selectedRuzGroup();
+  if(ruzGroupsReady&&!selected){clearRuzSelection("Группа не найдена в списке РУЗ. Проверь название.");return;}
+  if(ruzRequest)ruzRequest.abort();
+  const request=new AbortController();ruzRequest=request;
+  const timeout=setTimeout(()=>request.abort(),25000);
+  const mode=ruzViewMode;
+  ruzLoading=true;ruzHasLoaded=false;ruzWeekData={};ruzDateErrors={};
+  updateRuzViewButtons();button.disabled=true;button.textContent="Загружаем…";
+  status.textContent="Получаем расписание из кэша РУЗ…";
+  host.setAttribute("aria-busy","true");
   host.innerHTML='<div class="empty">Загружаем расписание…</div>';
-  ruzWeekData={};
+  document.getElementById("ruzDayTabs").replaceChildren();
+  document.getElementById("ruzMonthGrid").replaceChildren();
+  document.getElementById("ruzPeriodTitle").textContent="Загрузка периода…";
   try{
     let dates;
-    if(ruzViewMode==="month"){
+    if(mode==="month"){
       const first=anchor.slice(0,7)+"-01";
       const last=new Date(Number(anchor.slice(0,4)),Number(anchor.slice(5,7)),0).getDate();
       dates=Array.from({length:last},(_,i)=>addDays(first,i));
     }else dates=Array.from({length:7},(_,i)=>addDays(monday,i));
-    const selected=selectedRuzGroup();
-    const results=await Promise.all(dates.map(async date=>{
-      try{return {date,items:apiArray(await readRuzJson(date+".json"))};}
-      catch(error){return {date,items:[],error:error.message};}
-    }));
+    // Не запускаем одновременно 31 тяжёлый JSON-запрос при просмотре месяца.
+    const results=[];
+    const metaRequest=readRuzJson("updated.json",request.signal).catch(()=>null);
+    for(let i=0;i<dates.length&&!request.signal.aborted;i+=5){
+      const batch=await Promise.all(dates.slice(i,i+5).map(async date=>{
+        try{return {date,items:apiArray(await readRuzJson(date+".json",request.signal))};}
+        catch(error){return {date,error:error.missing?"missing":"network"};}
+      }));
+      results.push(...batch);
+    }
+    const meta=await metaRequest;
+    if(ruzRequest!==request)return;
+    const nextData={},nextErrors={};
+    dates.forEach(date=>{nextErrors[date]="network";});
     results.forEach(result=>{
+      if(result.error){nextErrors[result.date]=result.error;return;}
+      if(!result.items.every(item=>item&&typeof item==="object")){
+        nextErrors[result.date]="network";return;
+      }
+      delete nextErrors[result.date];
       const normalized=result.items.filter(item=>matchesRuzGroup(item,selected,name)).filter(item=>{
         const sub=String(item.subGroupName??item.subgroupName??"");
-        return !subgroup||!sub||new RegExp("\\("+subgroup+"\\)").test(sub)||sub.trim()===subgroup;
+        return !subgroup||!sub||sub.includes("("+subgroup+")")||sub.trim()===subgroup;
       }).map(apiLesson).sort((a,b)=>a.order-b.order);
-      // Защита от повторов, если РУЗ вернул одну и ту же запись несколько раз.
       const seenLessons=new Set();
-      ruzWeekData[result.date]=normalized.filter(lesson=>{
+      nextData[result.date]=normalized.filter(lesson=>{
         const key=[lesson.time,lesson.subject,lesson.details].join("|");
         if(seenLessons.has(key))return false;
-        seenLessons.add(key);
-        return true;
+        seenLessons.add(key);return true;
       });
     });
+    ruzWeekData=nextData;ruzDateErrors=nextErrors;ruzHasLoaded=true;
     data.settings.ruzGroup=name;data.settings.ruzSubgroup=subgroup;
-    data.settings.ruzWeekStart=monday;data.settings.ruzViewMode=ruzViewMode;save();
-    if(!ruzSelectedDate||!dates.includes(ruzSelectedDate))ruzSelectedDate=dates.includes(localDate())?localDate():dates[0];
-    renderRuzWeek();
+    data.settings.ruzWeekStart=monday;data.settings.ruzViewMode=mode;save();
+    ruzSelectedDate=dates.includes(anchor)?anchor:dates[0];
     const count=Object.values(ruzWeekData).reduce((sum,list)=>sum+list.length,0);
-    status.textContent="Загружено занятий: "+count+". Данные РУЗ обновляются автоматически через GitHub Actions.";
+    const unavailable=Object.keys(ruzDateErrors).length;
+    const updatedAt=new Date(meta?.updatedAt||"");
+    const updated=Number.isFinite(updatedAt.getTime())?" · кэш от "+updatedAt.toLocaleString("ru-RU",{timeZone:MOSCOW_TIME_ZONE,day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" МСК":" · время обновления неизвестно";
+    const stale=Number.isFinite(updatedAt.getTime())&&Date.now()-updatedAt.getTime()>12*3600000;
+    const summary=unavailable===dates.length?"Расписание недоступно: нет данных на выбранный период.":unavailable?"Загружено занятий: "+count+". Нет данных на "+unavailable+" из "+dates.length+" дн.":"Загружено занятий: "+count+".";
+    status.textContent=summary+updated+(stale?" · кэш мог устареть.":"")+(!selected?" · группа не проверена по справочнику.":"");
   }catch(error){
-    host.innerHTML='<div class="empty">Не удалось получить расписание: '+error.message+'</div>';
-    status.textContent="Кэш расписания недоступен. Проверь GitHub Actions.";
-  }finally{button.disabled=false;button.textContent="Загрузить расписание";}
+    if(ruzRequest!==request)return;
+    status.textContent="Не удалось обработать расписание. Повтори загрузку.";
+    ruzHasLoaded=false;host.innerHTML='<div class="empty">Расписание недоступно.</div>';
+  }finally{
+    clearTimeout(timeout);
+    if(ruzRequest===request){
+      ruzRequest=null;ruzLoading=false;button.disabled=false;button.textContent="Загрузить расписание";
+      host.setAttribute("aria-busy","false");if(ruzHasLoaded)renderRuzWeek();
+    }
+  }
 }
 function shiftRuzPeriod(direction){
-  const input=document.getElementById("ruzDate"),date=input.value||localDate();
+  const input=document.getElementById("ruzDate"),date=input.value||moscowDate();
   if(ruzViewMode==="month"){
     const d=new Date(date+"T12:00:00");d.setDate(1);d.setMonth(d.getMonth()+direction);input.value=localDate(d);
   }else{
@@ -962,30 +1052,31 @@ function renderRuzWeek(){
   const tabs=document.getElementById("ruzDayTabs"),grid=document.getElementById("ruzMonthGrid"),host=document.getElementById("schedule");
   // Полностью заменяем содержимое при каждом рендере: таймер обновляет шкалу каждую минуту,
   // поэтому без очистки карточки дней и пары накапливались при прокрутке.
+  if(ruzLoading||!ruzHasLoaded)return;
   host.replaceChildren();
-  const anchor=document.getElementById("ruzDate").value||localDate(),monday=mondayOf(anchor);
+  const anchor=document.getElementById("ruzDate").value||moscowDate(),monday=mondayOf(anchor);
   const weekDates=Array.from({length:7},(_,i)=>addDays(monday,i));
-  if(!ruzSelectedDate||(!ruzWeekData[ruzSelectedDate]&&ruzViewMode!=="month"))ruzSelectedDate=weekDates.includes(localDate())?localDate():weekDates[0];
-  document.querySelectorAll("[data-ruz-view]").forEach(button=>button.classList.toggle("active",button.dataset.ruzView===ruzViewMode));
+  if(!ruzSelectedDate||(ruzViewMode!=="month"&&!weekDates.includes(ruzSelectedDate)))ruzSelectedDate=anchor;
+  updateRuzViewButtons();
   const period=document.getElementById("ruzPeriodTitle");
   period.textContent=ruzViewMode==="month"?new Date(anchor.slice(0,7)+"-01T12:00:00").toLocaleDateString("ru-RU",{month:"long",year:"numeric"}):ruzViewMode==="week"?new Date(monday+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"})+" — "+new Date(addDays(monday,6)+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"}):new Date(ruzSelectedDate+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
   tabs.innerHTML="";grid.innerHTML="";
-  tabs.classList.toggle("hidden",ruzViewMode==="month");grid.classList.toggle("hidden",ruzViewMode!=="month");
+  tabs.classList.toggle("hidden",ruzViewMode!=="day");grid.classList.toggle("hidden",ruzViewMode!=="month");
   if(ruzViewMode==="day"){
     weekDates.forEach((date,index)=>{
-      const b=document.createElement("button");b.className=(date===localDate()?"today ":"")+(date===ruzSelectedDate?"selected":"");
+      const b=document.createElement("button");b.className=(date===moscowDate()?"today ":"")+(date===ruzSelectedDate?"selected":"");
       const wd=document.createElement("span");wd.className="ruz-weekday";wd.textContent=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][index];
       const dn=document.createElement("span");dn.className="ruz-daynum";dn.textContent=String(Number(date.slice(8,10)));
-      b.append(wd,dn);b.onclick=()=>{ruzSelectedDate=date;renderRuzWeek();};tabs.appendChild(b);
+      b.append(wd,dn);markRuzDayButton(b,date);b.onclick=()=>{ruzSelectedDate=date;document.getElementById("ruzDate").value=date;renderRuzWeek();};tabs.appendChild(b);
     });
     renderRuzDay(ruzSelectedDate,host);
   }else if(ruzViewMode==="week"){
     weekDates.forEach(date=>{
-      const lessons=ruzWeekData[date]||[],card=document.createElement("section");card.className="ruz-week-card"+(date===localDate()?" current":"");
+      const lessons=ruzWeekData[date]||[],card=document.createElement("section");card.className="ruz-week-card"+(date===moscowDate()?" current":"");
       const head=document.createElement("div");head.className="ruz-week-card-head";
-      const name=document.createElement("button");name.textContent=new Date(date+"T12:00:00").toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});name.onclick=()=>{ruzSelectedDate=date;ruzViewMode="day";renderRuzWeek();};
-      const count=document.createElement("span");count.className="ruz-count";count.textContent=lessons.length+" пар";head.append(name,count);card.appendChild(head);
-      if(!lessons.length){const empty=document.createElement("div");empty.className="tiny muted";empty.textContent="Занятий нет";card.appendChild(empty);}
+      const name=document.createElement("button");name.textContent=new Date(date+"T12:00:00").toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});name.onclick=()=>{ruzSelectedDate=date;document.getElementById("ruzDate").value=date;ruzViewMode="day";data.settings.ruzViewMode="day";save();renderRuzWeek();};
+      const count=document.createElement("span");count.className="ruz-count";count.textContent=ruzDateErrors[date]?"Нет данных":lessons.length+" пар";head.append(name,count);card.appendChild(head);
+      if(!lessons.length){const empty=document.createElement("div");empty.className="tiny muted";empty.textContent=Object.hasOwn(ruzWeekData,date)?(ruzGroupsReady?"Занятий нет":"Записи для указанной группы не найдены"):ruzErrorText(date);card.appendChild(empty);}
       lessons.forEach(lesson=>card.appendChild(createRuzLessonRow(lesson,date)));
       host.appendChild(card);
     });
@@ -995,28 +1086,37 @@ function renderRuzWeek(){
     const first=anchor.slice(0,7)+"-01",start=mondayOf(first);
     for(let i=0;i<42;i++){
       const date=addDays(start,i),b=document.createElement("button");
-      b.className=(date.slice(0,7)!==anchor.slice(0,7)?"outside ":"")+(date===localDate()?"today ":"")+(date===ruzSelectedDate?"selected":"");
+      b.className=(date.slice(0,7)!==anchor.slice(0,7)?"outside ":"")+(date===moscowDate()?"today ":"")+(date===ruzSelectedDate?"selected":"");
       const num=document.createElement("span");num.textContent=String(Number(date.slice(8,10)));b.appendChild(num);
       const lessons=ruzWeekData[date]||[];
       if(lessons.length){const dots=document.createElement("span");dots.className="dots";for(let n=0;n<Math.min(3,lessons.length);n++){dots.appendChild(document.createElement("i"));}b.appendChild(dots);}
-      b.onclick=()=>{ruzSelectedDate=date;document.getElementById("ruzDate").value=date;ruzViewMode="day";renderRuzWeek();};grid.appendChild(b);
+      markRuzDayButton(b,date);b.onclick=()=>{ruzSelectedDate=date;document.getElementById("ruzDate").value=date;ruzViewMode="day";loadRuzWeek();};grid.appendChild(b);
     }
-    const chosen=ruzSelectedDate||localDate();
+    const chosen=ruzSelectedDate||moscowDate();
     renderRuzDay(chosen,host);
   }
+}
+function markRuzDayButton(button,date){
+  const loaded=Object.hasOwn(ruzWeekData,date);
+  const description=loaded?ruzWeekData[date].length+" занятий":ruzErrorText(date);
+  button.classList.toggle("ruz-unavailable",!loaded);
+  button.setAttribute("aria-label",date+" · "+description);
+  button.setAttribute("aria-pressed",String(date===ruzSelectedDate));
+  button.title=description;
 }
 function renderRuzDay(date,host){
   const lessons=ruzWeekData[date]||[];
   const title=new Date(date+"T12:00:00").toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
   const header=document.createElement("div");header.className="row";header.style.margin="12px 0 4px";
   const label=document.createElement("strong");label.textContent=title;
-  const count=document.createElement("span");count.className="tiny";count.textContent=lessons.length+" пар";header.append(label,count);host.appendChild(header);
-  const live=document.createElement("div");live.id="ruzLiveProgress";live.className="live-progress";host.appendChild(live);renderRuzLiveProgress(lessons);
-  if(!lessons.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Занятий не найдено.";host.appendChild(empty);return;}
+  const count=document.createElement("span");count.className="tiny";count.textContent=Object.hasOwn(ruzWeekData,date)?lessons.length+" пар":"Нет данных";header.append(label,count);host.appendChild(header);
+  if(!Object.hasOwn(ruzWeekData,date)){const empty=document.createElement("div");empty.className="empty";empty.textContent=ruzErrorText(date);host.appendChild(empty);return;}
+  if(lessons.length&&date===moscowDate()){const live=document.createElement("div");live.id="ruzLiveProgress";live.className="live-progress";host.appendChild(live);renderRuzLiveProgress(lessons);}
+  if(!lessons.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=ruzGroupsReady?"Занятий нет.":"Записи для указанной группы не найдены.";host.appendChild(empty);return;}
   if(ruzShowGaps){
-    const used=new Set();lessons.forEach(x=>{if(x.order<999)for(let n=x.order;n<=Math.max(x.order,x.orderEnd);n++)used.add(n);});
-    const max=used.size?Math.max(...used):0,gaps=[];for(let n=1;n<max;n++)if(!used.has(n))gaps.push(n);
-    const gap=document.createElement("div");gap.className="note";gap.style.margin="8px 0";gap.textContent=gaps.length?"Свободные окна: между парами "+gaps.join(", ")+".":"Свободных окон между занятиями не найдено.";host.appendChild(gap);
+    const used=new Set();lessons.forEach(x=>{if(Number.isInteger(x.order)&&x.order>0&&x.order<999){const end=Number.isInteger(x.orderEnd)&&x.orderEnd<999?Math.max(x.order,x.orderEnd):x.order;for(let n=x.order;n<=Math.min(end,24);n++)used.add(n);}});
+    const max=used.size?Math.max(...used):0,min=used.size?Math.min(...used):0,gaps=[];for(let n=min+1;n<max;n++)if(!used.has(n))gaps.push(n);
+    const gap=document.createElement("div");gap.className="note";gap.style.margin="8px 0";gap.textContent=gaps.length?"Свободные окна: "+gaps.map(n=>n+"-я пара ("+pairClock(n)+")").join(", ")+". ":"Свободных окон между занятиями не найдено.";host.appendChild(gap);
   }
   lessons.forEach(lesson=>host.appendChild(createRuzLessonRow(lesson,date)));
 }
@@ -1025,9 +1125,9 @@ function createRuzLessonRow(lesson,date){
   const time=document.createElement("div");time.className="time";time.textContent=lesson.time;
   const body=document.createElement("div"),subject=document.createElement("div");subject.className="subject";subject.textContent=lesson.subject;
   const details=document.createElement("div");details.className="room";details.textContent=lesson.details||"Дополнительные сведения отсутствуют";body.append(subject,details);
-  if(lesson.start&&lesson.end){
-    const start=clockMinutes(lesson.start),end=clockMinutes(lesson.end),now=new Date(),minute=now.getHours()*60+now.getMinutes();
-    const progress=date!==localDate()?0:minute>=end?100:minute<=start?0:Math.round((minute-start)/(end-start)*100);
+  if(lesson.start&&lesson.end&&date===moscowDate()){
+    const start=clockMinutes(lesson.start),end=clockMinutes(lesson.end),minute=moscowMinute();
+    const progress=date!==moscowDate()?0:minute>=end?100:minute<=start?0:Math.round((minute-start)/(end-start)*100);
     const track=document.createElement("div");track.className="pair-track";const fill=document.createElement("i");fill.style.width=progress+"%";track.appendChild(fill);
     const foot=document.createElement("div");foot.className="pair-foot";foot.textContent=progress===100?"Пара завершена":progress>0?"Прошло "+Math.max(0,minute-start)+" из "+(end-start)+" мин":"";
     body.append(track);if(foot.textContent)body.append(foot);
@@ -1051,7 +1151,16 @@ const SCHEDULE = {
 };
 const KEY="myRhythmTrackerV1";
 let data=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{days:{},settings:{}}}catch(e){return {days:{},settings:{}}}}
+function isRecord(value){return !!value&&typeof value==="object"&&!Array.isArray(value);}
+function load(){
+  try{
+    const stored=JSON.parse(localStorage.getItem(KEY));
+    if(!isRecord(stored))return {days:{},settings:{}};
+    const settings=isRecord(stored.settings)?stored.settings:{};
+    if(settings.routes!==undefined&&!Array.isArray(settings.routes))settings.routes=[];
+    return {...stored,days:isRecord(stored.days)?stored.days:{},settings};
+  }catch(e){return {days:{},settings:{}}}
+}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));renderStats()}
 function localDate(d=new Date()){let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`}
 const TRAINS_API="https://moy-ritm-trains.maks-zavalnitskiy.workers.dev";
@@ -1069,7 +1178,7 @@ let trainSearchState=(function(){
     to:saved.to||legacy.to||"",
     toCode:saved.toCode||legacy.toCode||"",
     toMeta:saved.toMeta||"",
-    date:saved.date||localDate()
+    date:typeof saved.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(saved.date)&&saved.date>=localDate()?saved.date:localDate()
   };
 })();
 function trainLocalDate(offset){
@@ -1193,8 +1302,16 @@ function trainSetEmpty(title,message,icon){
   trainAppendText(empty,"span","",message);
   host.appendChild(empty);
 }
+function trainSetSearchBusy(busy){
+  const button=document.getElementById("trainSearchButton");
+  button.disabled=busy;
+  button.classList.toggle("loading",busy);
+  button.innerHTML=busy?"<span class='tm-spinner'></span> Ищем расписание…":"<span aria-hidden='true'>⌕</span> Найти электрички";
+}
 function trainResetResults(message){
   if(trainSearchController)trainSearchController.abort();
+  trainSearchController=null;trainSetSearchBusy(false);
+  trainLastUpdated=null;
   trainSegments=[];
   trainCurrentFilter="all";
   const summary=document.getElementById("trainRouteSummary");
@@ -1297,7 +1414,9 @@ function trainRenderSegments(){
     }else if(passed){
       trainAppendText(card,"div","tm-status tm-status-passed","Уже отправился");
     }else if(isNext){
-      trainAppendText(card,"div","tm-status tm-status-next","Ближайшее отправление");
+      const minutes=Math.max(0,Math.ceil((Date.parse(segment.departure)-Date.now())/60000));
+      const countdown=minutes<60?" · "+(minutes===0?"сейчас":"через "+minutes+" мин"):"";
+      trainAppendText(card,"div","tm-status tm-status-next","Ближайшее отправление"+countdown);
     }
     host.appendChild(card);
   });
@@ -1371,14 +1490,15 @@ function trainHasFavorite(){
 }
 function trainUpdateFavoriteButton(){
   const button=document.getElementById("trainFavoriteToggle");
+  const sameStation=trainSearchState.fromCode===trainSearchState.toCode;
   const selected=!!trainSearchState.fromCode&&!!trainSearchState.toCode&&trainHasFavorite();
   button.textContent=selected?"★":"☆";
   button.classList.toggle("saved",selected);
-  button.disabled=!trainSearchState.fromCode||!trainSearchState.toCode;
+  button.disabled=!trainSearchState.fromCode||!trainSearchState.toCode||sameStation;
   button.setAttribute("aria-label",selected?"Удалить маршрут из избранного":"Добавить маршрут в избранное");
 }
 function trainToggleFavorite(){
-  if(!trainSearchState.fromCode||!trainSearchState.toCode)return;
+  if(!trainSearchState.fromCode||!trainSearchState.toCode||trainSearchState.fromCode===trainSearchState.toCode)return;
   if(trainHasFavorite()){
     data.settings.routes=data.settings.routes.filter(route=>!(route.fromCode===trainSearchState.fromCode&&route.toCode===trainSearchState.toCode));
     document.getElementById("trainSearchMessage").textContent="Маршрут удалён из избранного.";
@@ -1397,8 +1517,11 @@ function trainToggleFavorite(){
   trainUpdateFavoriteButton();
 }
 function trainSyncInputs(){
-  document.getElementById("trainFrom").value=trainSearchState.from||"";
-  document.getElementById("trainTo").value=trainSearchState.to||"";
+  for(const [id,value] of [["trainFrom",trainSearchState.from],["trainTo",trainSearchState.to]]){
+    const input=document.getElementById(id);
+    input.value=value||"";
+    input.dispatchEvent(new Event("station-reset"));
+  }
   document.getElementById("trainDate").value=trainSearchState.date||localDate();
   document.querySelectorAll("[data-train-date]").forEach(button=>{
     const expected=button.dataset.trainDate==="today"?localDate():trainLocalDate(1);
@@ -1420,8 +1543,16 @@ function trainBindStation(inputId,side){
     list.classList.remove("open");
     input.setAttribute("aria-expanded","false");
     activeIndex=-1;
+    input.removeAttribute("aria-activedescendant");
   };
+  const cancelSuggestions=()=>{
+    if(debounce)clearTimeout(debounce);
+    if(controller)controller.abort();
+    requestId++;options=[];list.replaceChildren();close();
+  };
+  input.addEventListener("station-reset",cancelSuggestions);
   const select=(station)=>{
+    cancelSuggestions();
     input.value=station.title||"";
     trainSearchState[side]=station.title||"";
     trainSearchState[codeKey]=station.code||"";
@@ -1455,8 +1586,9 @@ function trainBindStation(inputId,side){
         list.appendChild(option);
       });
     }
-    list.classList.add("open");
-    input.setAttribute("aria-expanded","true");
+    if(document.activeElement===input){
+      list.classList.add("open");input.setAttribute("aria-expanded","true");
+    }else close();
   };
   input.addEventListener("input",()=>{
     trainSearchState[side]=input.value.trim();
@@ -1465,8 +1597,7 @@ function trainBindStation(inputId,side){
     trainResetResults("Маршрут изменён. Выберите станцию из подсказок и выполните поиск.");
     trainPersistSearch();
     trainUpdateFavoriteButton();
-    if(debounce)clearTimeout(debounce);
-    if(controller)controller.abort();
+    cancelSuggestions();
     const query=input.value.trim();
     const thisRequest=++requestId;
     if(!query){list.innerHTML="";close();return;}
@@ -1477,6 +1608,7 @@ function trainBindStation(inputId,side){
     input.setAttribute("aria-expanded","true");
     debounce=setTimeout(async()=>{
       controller=new AbortController();
+      const stationRequest=controller,timeout=setTimeout(()=>stationRequest.abort(),12000);
       try{
         const normalizeStationText=value=>String(value||"")
           .normalize("NFKC")
@@ -1499,20 +1631,22 @@ function trainBindStation(inputId,side){
           query.toLocaleUpperCase("ru"),
           query.charAt(0).toLocaleUpperCase("ru")+query.slice(1).toLocaleLowerCase("ru")
         ])];
-        const payloads=await Promise.all(searchTerms.map(async term=>{
-          const response=await fetch(TRAINS_API+"/stations?q="+encodeURIComponent(term)+"&limit=20",{signal:controller.signal});
+        const settled=await Promise.allSettled(searchTerms.map(async term=>{
+          const response=await fetch(TRAINS_API+"/stations?q="+encodeURIComponent(term)+"&limit=20",{signal:stationRequest.signal});
           if(!response.ok)throw new Error("Не удалось загрузить станции");
           const payload=await response.json();
           if(!payload||!Array.isArray(payload.stations))throw new Error("Некорректный ответ сервера");
           return payload.stations;
         }));
         if(thisRequest!==requestId)return;
+        const payloads=settled.filter(result=>result.status==="fulfilled").map(result=>result.value);
+        if(!payloads.length)throw Error("Не удалось загрузить станции");
         const allowedCountries=new Set(["россия","российская федерация","russia","ru"]);
         const uniqueStations=new Map();
         payloads.flat().forEach(station=>{
           if(!station||typeof station.title!=="string"||!station.title.trim())return;
           const country=String(station.country||"").trim().toLocaleLowerCase("ru");
-          if(country&&!allowedCountries.has(country))return;
+          if(!allowedCountries.has(country)||!station.code)return;
           const title=normalizeStationText(station.title);
           // Поиск и фильтрация — только по названию станции.
           if(!title.includes(needle))return;
@@ -1531,13 +1665,16 @@ function trainBindStation(inputId,side){
           return aTitle.localeCompare(bTitle,"ru");
         });
         renderOptions(stations);
+        if(settled.some(result=>result.status==="rejected")&&!stations.length){
+          list.replaceChildren();trainAppendText(list,"div","tm-suggestion-message","Не все запросы выполнены. Повтори поиск.");
+        }
       }catch(error){
-        if(error.name==="AbortError"||thisRequest!==requestId)return;
+        if(thisRequest!==requestId)return;
         renderOptions([]);
         list.innerHTML="";
         trainAppendText(list,"div","tm-suggestion-message","Не удалось выполнить поиск. Проверьте соединение.");
-        list.classList.add("open");
-      }
+        if(document.activeElement===input){list.classList.add("open");input.setAttribute("aria-expanded","true");}
+      }finally{clearTimeout(timeout);}
     },180);
   });
   input.addEventListener("keydown",event=>{
@@ -1548,7 +1685,7 @@ function trainBindStation(inputId,side){
       event.preventDefault();activeIndex=Math.max(activeIndex-1,0);
     }else if(event.key==="Enter"&&activeIndex>=0&&options[activeIndex]){
       event.preventDefault();select(options[activeIndex]);
-    }else if(event.key==="Escape")close();
+    }else if(event.key==="Escape"){cancelSuggestions();return;}
     buttons.forEach((button,index)=>{
       button.setAttribute("aria-selected",index===activeIndex?"true":"false");
       if(index===activeIndex)button.scrollIntoView({block:"nearest"});
@@ -1562,55 +1699,55 @@ function trainBindStation(inputId,side){
   });
 }
 async function trainSearch(){
+  const message=document.getElementById("trainSearchMessage");
   if(!trainSearchState.fromCode||!trainSearchState.toCode){
-    document.getElementById("trainSearchMessage").textContent="Выберите обе станции из выпадающего списка.";
-    return;
+    message.textContent="Выберите обе станции из выпадающего списка.";return;
   }
-  if(!trainSearchState.date){
-    document.getElementById("trainSearchMessage").textContent="Выберите дату поездки.";
-    return;
+  if(trainSearchState.fromCode===trainSearchState.toCode){
+    message.textContent="Станции отправления и прибытия должны различаться.";return;
   }
-  const button=document.getElementById("trainSearchButton");
-  button.disabled=true;
-  button.classList.add("loading");
-  button.innerHTML="<span class='tm-spinner'></span> Ищем расписание…";
-  document.getElementById("trainSearchMessage").textContent="Запрашиваем актуальное расписание…";
-  document.getElementById("trainUpdated").textContent="Обновляем данные…";
-  trainSetEmpty("Загружаем расписание","Получаем ближайшие отправления для выбранного маршрута.","…");
-  trainSetStatus("loading","Загружаем");
+  if(!trainSearchState.date||!/^\d{4}-\d{2}-\d{2}$/.test(trainSearchState.date)){
+    message.textContent="Выберите дату поездки.";return;
+  }
   if(trainSearchController)trainSearchController.abort();
-  trainSearchController=new AbortController();
-  const started=Date.now();
+  const controller=new AbortController();trainSearchController=controller;
+  const timer=setTimeout(()=>controller.abort(),18000);
+  const route={...trainSearchState};
+  trainSegments=[];trainCurrentFilter="all";trainLastUpdated=null;trainUpdateFilterButtons();
+  trainSetSearchBusy(true);message.textContent="Запрашиваем расписание…";
+  document.getElementById("trainUpdated").textContent="Обновляем данные…";
+  document.getElementById("trainRouteSummary").classList.add("hidden");
+  trainSetEmpty("Загружаем расписание","Получаем отправления для выбранного маршрута.","…");
+  trainSetStatus("loading","Загружаем");
   try{
-    const params=new URLSearchParams({from:trainSearchState.fromCode,to:trainSearchState.toCode,date:trainSearchState.date});
-    const response=await fetch(TRAINS_API+"/?"+params.toString(),{signal:trainSearchController.signal});
-    let payload={};
-    try{payload=await response.json();}catch(error){throw new Error("Сервер вернул некорректный ответ");}
-    if(!response.ok)throw new Error(payload.error||"Не удалось получить расписание");
-    trainSegments=Array.isArray(payload.segments)?payload.segments:[];
-    trainLastUpdated=new Date();
-    trainCurrentFilter="all";
-    trainUpdateFilterButtons();
-    trainUpdateFavoriteButton();
+    const params=new URLSearchParams({from:route.fromCode,to:route.toCode,date:route.date});
+    const response=await fetch(TRAINS_API+"/?"+params.toString(),{signal:controller.signal});
+    const payload=await response.json().catch(()=>null);
+    if(trainSearchController!==controller)return;
+    if(!response.ok)throw new Error(typeof payload?.error==="string"?payload.error:"Не удалось получить расписание");
+    if(!payload||!Array.isArray(payload.segments))throw new Error("Сервер вернул неполное расписание. Повтори поиск.");
+    const valid=payload.segments.filter(segment=>segment&&segment.departure&&Number.isFinite(Date.parse(segment.departure)));
+    if(valid.length!==payload.segments.length)throw new Error("В ответе сервера есть некорректные данные. Повтори поиск.");
+    trainSegments=valid.sort((a,b)=>Date.parse(a.departure)-Date.parse(b.departure));
+    trainLastUpdated=new Date();trainUpdateFilterButtons();trainUpdateFavoriteButton();
     document.getElementById("trainUpdated").textContent="Получено в "+trainLastUpdated.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
-    document.getElementById("trainSearchMessage").textContent="Расписание получено за "+Math.max(1,Date.now()-started)+" мс.";
+    message.textContent="Расписание получено · "+route.date.split("-").reverse().join(".");
     const summary=document.getElementById("trainRouteSummary");
-    summary.textContent=trainSearchState.from+" → "+trainSearchState.to;
+    summary.textContent=route.from+" → "+route.to;
     summary.classList.remove("hidden");
     trainSetStatus("success","Данные получены");
     if(!trainSegments.length)trainSetEmpty("Рейсов не найдено","На выбранную дату по этому маршруту нет отправлений.","—");
     else trainRenderSegments();
     trainPersistSearch();
   }catch(error){
-    if(error.name==="AbortError")return;
-    trainSetStatus("error","Нет соединения");
+    if(trainSearchController!==controller)return;
+    trainSetStatus("error","Нет данных");
     document.getElementById("trainUpdated").textContent="Не удалось обновить данные";
-    document.getElementById("trainSearchMessage").textContent=error.message||"Проверьте подключение к интернету и попробуйте ещё раз.";
+    message.textContent=error.name==="AbortError"?"Сервер отвечает слишком долго. Попробуй ещё раз.":error.message||"Проверьте интернет и попробуйте ещё раз.";
     trainSetEmpty("Не удалось загрузить расписание","Проверьте соединение и повторите поиск.","!");
   }finally{
-    button.disabled=false;
-    button.classList.remove("loading");
-    button.innerHTML="<span aria-hidden='true'>⌕</span> Найти электрички";
+    clearTimeout(timer);
+    if(trainSearchController===controller){trainSearchController=null;trainSetSearchBusy(false);}
   }
 }
 function initTrainModule(){
@@ -1625,6 +1762,7 @@ function initTrainModule(){
     const id=button.dataset.clear;
     const side=id==="trainFrom"?"from":"to";
     document.getElementById(id).value="";
+    document.getElementById(id).dispatchEvent(new Event("station-reset"));
     trainSearchState[side]="";
     trainSearchState[side+"Code"]="";
     trainSearchState[side+"Meta"]="";
@@ -1683,37 +1821,33 @@ function initTrainModule(){
 }
   function renderStats(){
  const days=data.days&&typeof data.days==="object"?data.days:{};
- let total=0,active=0,last7Done=0,last7Total=0;
+ let total=0,active=0,last7Active=0;
  const activeDates=new Set();
  Object.entries(days).forEach(([date,day])=>{
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!day||typeof day!=="object")return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!day||typeof day!=="object")return;
   const done=Object.values(day.checks||{}).filter(Boolean).length;
   total+=done;
   if(done){active++;activeDates.add(date);}
  });
  for(let i=0;i<7;i++){
   const dt=new Date();dt.setDate(dt.getDate()-i);
-  const day=days[localDate(dt)];
-  if(day){
-   const checks=day.checks||{};
-   last7Total+=Object.keys(checks).length;
-   last7Done+=Object.values(checks).filter(Boolean).length;
-  }
+  if(activeDates.has(localDate(dt)))last7Active++;
  }
  let streak=0,cursor=new Date();
  if(!activeDates.has(localDate(cursor)))cursor.setDate(cursor.getDate()-1);
  while(activeDates.has(localDate(cursor))&&streak<3660){streak++;cursor.setDate(cursor.getDate()-1);}
- document.getElementById("weekRate").textContent=(last7Total?Math.round(last7Done/last7Total*100):0)+"%";
+ document.getElementById("weekRate").textContent=last7Active+"/7";
  document.getElementById("streak").textContent=streak;
  document.getElementById("totalDone").textContent=total;
  document.getElementById("activeDays").textContent=active;
  renderAchievements();
+ renderActivityToday();
 }
 let achievementFilter="all";
 function renderAchievements(){
  const days=data.days&&typeof data.days==="object"?data.days:{};
  const dayCounts=Object.entries(days).map(([date,day])=>{
-   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!day||typeof day!=="object")return null;
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!day||typeof day!=="object")return null;
    const count=Object.values(day.checks||{}).filter(Boolean).length;
    return {date,count};
  }).filter(Boolean);
@@ -1725,11 +1859,11 @@ function renderAchievements(){
  while(activeSet.has(localDate(cursor))&&streak<3660){streak++;cursor.setDate(cursor.getDate()-1);}
  const metrics={total,activeDays:active.length,streak};
  const definitions=[
-  {id:"first",icon:"✦",name:"Первый шаг",desc:"Отметь первую выполненную задачу.",value:total,target:1,unit:"задача"},
+  {id:"first",icon:"✦",name:"Первый шаг",desc:"Отметь первое выполненное действие.",value:total,target:1,unit:"задача"},
   {id:"ten",icon:"⚡",name:"Разгон",desc:"Набери десять маленьких побед.",value:total,target:10,unit:"задач"},
-  {id:"twentyfive",icon:"🌱",name:"Уверенный рост",desc:"Двадцать пять выполненных задач.",value:total,target:25,unit:"задач"},
+  {id:"twentyfive",icon:"🌱",name:"Уверенный рост",desc:"Двадцать пять выполненных действий.",value:total,target:25,unit:"задач"},
   {id:"fifty",icon:"◆",name:"Свой темп",desc:"Пятьдесят раз выбери действие.",value:total,target:50,unit:"задач"},
-  {id:"hundred",icon:"🏆",name:"Большая сотня",desc:"Сто выполненных задач — это сила привычки.",value:total,target:100,unit:"задач"},
+  {id:"hundred",icon:"🏆",name:"Большая сотня",desc:"Сто выполненных действий — это сила привычки.",value:total,target:100,unit:"задач"},
   {id:"threeDays",icon:"☀",name:"Появился ритм",desc:"Будь активен в три разных дня.",value:active.length,target:3,unit:"дня"},
   {id:"sevenDays",icon:"🗓",name:"Неделя движения",desc:"Сделай шаг вперёд в семь разных дней.",value:active.length,target:7,unit:"дней"},
   {id:"thirtyDays",icon:"🌟",name:"Месяц в движении",desc:"Набери тридцать активных дней.",value:active.length,target:30,unit:"дней"},
@@ -1748,7 +1882,7 @@ function renderAchievements(){
  const subtitle=document.getElementById("achievementSubtitle");
  const nextNode=document.getElementById("achievementNext");
  if(headline)headline.textContent=unlocked===definitions.length?"Ты собрал всю коллекцию!":unlocked===0?"Твоя история начинается здесь":"Ты уже открыл "+unlocked+" "+(unlocked===1?"достижение":unlocked<5?"достижения":"достижений");
- if(subtitle)subtitle.textContent=total? "Выполнено задач: "+total+". Продолжай в своём темпе.":"Здесь будут собираться твои личные победы — от первого шага до больших серий.";
+ if(subtitle)subtitle.textContent=total? "Отмечено действий: "+total+". Продолжай в своём темпе.":"Здесь будут собираться твои личные победы — от первого шага до больших серий.";
  if(nextNode)nextNode.textContent=next?"Ближайшая цель: "+next.name+" · осталось "+Math.max(0,next.target-next.value)+" до цели.":"Все достижения открыты — это впечатляющий путь!";
  const heat=document.getElementById("achievementHeatmap");
  if(heat){
@@ -1758,7 +1892,7 @@ function renderAchievements(){
    const d=new Date(today);d.setDate(today.getDate()-i);
    const key=localDate(d),value=dayCounts.find(item=>item.date===key)?.count||0;
    const level=value===0?0:value===1?1:value<=3?2:3;
-   cells.push('<div class="achievement-day level-'+level+'" title="'+key+': '+value+' задач" aria-label="'+key+': '+value+' задач"></div>');
+   cells.push('<div class="achievement-day level-'+level+'" title="'+key+': '+value+' действий" aria-label="'+key+': '+value+' действий"></div>');
   }
   heat.innerHTML=cells.join("");
  }
@@ -1768,10 +1902,25 @@ function renderAchievements(){
   grid.innerHTML=visible.length?visible.map(item=>{
    const done=item.value>=item.target,percent=Math.min(100,Math.round(item.value/item.target*100));
    return '<article class="achievement-card '+(done?"unlocked":"locked")+'"><div class="achievement-card-top"><div class="achievement-icon" aria-hidden="true">'+item.icon+'</div><span class="achievement-status">'+(done?"✓ Открыто":"Впереди")+'</span></div><strong>'+item.name+'</strong><p>'+item.desc+'</p><div class="achievement-mini-track"><i style="width:'+percent+'%"></i></div><div class="achievement-progress-label"><span>'+Math.min(item.value,item.target)+' / '+item.target+'</span><span>'+percent+'%</span></div></article>';
-  }).join(""):'<div class="achievement-empty">Пока здесь пусто. Отмечай задачи — и новые достижения появятся сами.</div>';
+  }).join(""):'<div class="achievement-empty">Пока здесь пусто. Отмечай активность — и новые достижения появятся сами.</div>';
  }
 }
+const DAILY_ACTIVITY_KEY="rhythmDailyActivity";
+function renderActivityToday(){
+  const button=document.getElementById("activityTodayBtn"),status=document.getElementById("activityTodayStatus");
+  const checked=!!data.days?.[localDate()]?.checks?.[DAILY_ACTIVITY_KEY];
+  button.setAttribute("aria-pressed",String(checked));
+  button.textContent=checked?"Отмечено ✓":"Отметить";
+  status.textContent=checked?"Сегодняшняя отметка сохранена. Нажми ещё раз, чтобы отменить.":"Отметь, что сегодня сделал шаг к своей цели.";
+}
 function initAchievements(){
+ document.getElementById("activityTodayBtn").addEventListener("click",()=>{
+  const date=localDate();const day=isRecord(data.days[date])?data.days[date]:{};
+  day.checks=isRecord(day.checks)?day.checks:{};
+  if(day.checks[DAILY_ACTIVITY_KEY])delete day.checks[DAILY_ACTIVITY_KEY];
+  else day.checks[DAILY_ACTIVITY_KEY]=true;
+  data.days[date]=day;save();
+ });
  document.querySelectorAll("[data-achievement-filter]").forEach(button=>button.addEventListener("click",()=>{
   achievementFilter=button.dataset.achievementFilter;
   document.querySelectorAll("[data-achievement-filter]").forEach(item=>item.classList.toggle("active",item===button));
@@ -1780,22 +1929,25 @@ function initAchievements(){
 }
 document.getElementById("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-rhythm-backup.json";a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
-document.getElementById("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj.days||!obj.settings)throw Error();data=obj;save();const saved=data.settings.trainSearch||{},legacy=Array.isArray(data.settings.routes)&&data.settings.routes.length?data.settings.routes[0]:{};trainSearchState={from:saved.from||legacy.from||"",fromCode:saved.fromCode||legacy.fromCode||"",fromMeta:saved.fromMeta||legacy.fromMeta||"",to:saved.to||legacy.to||"",toCode:saved.toCode||legacy.toCode||"",toMeta:saved.toMeta||legacy.toMeta||"",date:saved.date||localDate()};trainResetResults("Резервная копия восстановлена. Выполните поиск, чтобы загрузить актуальные данные.");trainSyncInputs();trainRenderFavorites();trainUpdateFavoriteButton();alert("Резервная копия загружена")}catch(err){alert("Не удалось прочитать файл резервной копии")}};
+document.getElementById("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!isRecord(obj)||!isRecord(obj.days)||!isRecord(obj.settings)||!Object.values(obj.days).every(day=>isRecord(day)&&(!day.checks||isRecord(day.checks)))||(obj.settings.routes!==undefined&&(!Array.isArray(obj.settings.routes)||!obj.settings.routes.every(isRecord))))throw Error();data=obj;save();const saved=data.settings.trainSearch||{},legacy=Array.isArray(data.settings.routes)&&data.settings.routes.length?data.settings.routes[0]:{};trainSearchState={from:saved.from||legacy.from||"",fromCode:saved.fromCode||legacy.fromCode||"",fromMeta:saved.fromMeta||legacy.fromMeta||"",to:saved.to||legacy.to||"",toCode:saved.toCode||legacy.toCode||"",toMeta:saved.toMeta||legacy.toMeta||"",date:saved.date||localDate()};trainResetResults("Резервная копия восстановлена. Выполните поиск, чтобы загрузить актуальные данные.");trainSyncInputs();trainRenderFavorites();trainUpdateFavoriteButton();trainSetTheme();trainSetCollapsed(!!data.settings.trainCollapsed,false);document.getElementById("ruzGroup").value=data.settings.ruzGroup||"Г.ПГ.26.С1";document.getElementById("ruzSubgroup").value=data.settings.ruzSubgroup||"";document.getElementById("ruzDate").value=moscowDate();ruzViewMode=dataViewMode();loadRuzWeek();alert("Резервная копия загружена")}catch(err){alert("Не удалось прочитать файл резервной копии")}};
 document.getElementById("todayLabel").textContent=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
 document.getElementById("siteReloadBtn").addEventListener("click",()=>window.location.reload());
-trainSetTheme();initAchievements();renderStats();initTrainModule();initAssistant();
+trainSetTheme();initAchievements();renderStats();initTrainModule();
 document.getElementById("ruzGroup").value=data.settings.ruzGroup||"Г.ПГ.26.С1";
 document.getElementById("ruzSubgroup").value=data.settings.ruzSubgroup||"";
-document.getElementById("ruzDate").value=localDate();
+document.getElementById("ruzDate").value=moscowDate();
 document.getElementById("ruzLoadBtn").onclick=loadRuzWeek;
-document.getElementById("ruzTodayBtn").onclick=()=>{document.getElementById("ruzDate").value=localDate();ruzSelectedDate=localDate();loadRuzWeek();};
-document.getElementById("ruzGapsBtn").onclick=()=>{ruzShowGaps=!ruzShowGaps;document.getElementById("ruzGapsBtn").textContent=ruzShowGaps?"Скрыть окна":"Свободные окна";renderRuzWeek();};
+document.getElementById("ruzTodayBtn").onclick=()=>{document.getElementById("ruzDate").value=moscowDate();ruzSelectedDate=moscowDate();loadRuzWeek();};
+document.getElementById("ruzGapsBtn").onclick=()=>{ruzShowGaps=!ruzShowGaps;document.getElementById("ruzGapsBtn").textContent=ruzShowGaps?"Скрыть окна":"Свободные окна";document.getElementById("ruzGapsBtn").setAttribute("aria-pressed",String(ruzShowGaps));renderRuzWeek();};
 document.getElementById("ruzDate").addEventListener("change",()=>{ruzSelectedDate=document.getElementById("ruzDate").value;loadRuzWeek();});
 document.querySelectorAll("[data-ruz-view]").forEach(button=>button.onclick=()=>{ruzViewMode=button.dataset.ruzView;data.settings.ruzViewMode=ruzViewMode;save();loadRuzWeek();});
 document.getElementById("ruzPrevPeriod").onclick=()=>shiftRuzPeriod(-1);
 document.getElementById("ruzNextPeriod").onclick=()=>shiftRuzPeriod(1);
-loadRuzGroups();
-setInterval(()=>{if(ruzWeekData[ruzSelectedDate])renderRuzWeek();},60000);
+document.getElementById("ruzGroup").addEventListener("input",()=>clearRuzSelection("Группа изменена. Загрузи расписание."));
+document.getElementById("ruzSubgroup").addEventListener("change",loadRuzWeek);
+updateRuzViewButtons();
+loadRuzGroups().then(()=>{if(ruzAutoLoadPending&&document.getElementById("ruzGroup").value.trim())loadRuzWeek();});
+setInterval(()=>{if(ruzHasLoaded&&!ruzLoading)renderRuzWeek();if(trainSegments.length&&!trainSearchController)trainRenderSegments();renderStats();},60000);
 
 /* Подключение ИИ-помощника. API-ключ хранится только в Cloudflare Worker. */
 const ASSISTANT_API="https://moy-ritm-assistant.maks-zavalnitskiy.workers.dev";
@@ -1889,5 +2041,6 @@ function initAssistant(){
  assistantCheckHealth();
 }
 
+initAssistant();
 </script>
 </body></html>
