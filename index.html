@@ -592,6 +592,9 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
 .ruz-day-strip button.ruz-unavailable .ruz-daynum,.ruz-month-grid button.ruz-unavailable{color:var(--muted)}
 .ruz-day-strip button.ruz-unavailable.selected,.ruz-month-grid button.ruz-unavailable.selected{border-color:var(--accent)}
 @media(max-width:390px){.tm-date-input{width:130px;padding:0 7px}}
+ .commute-timeline{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}
+.commute-step{gap:10px;font-size:13px}.commute-step strong{text-align:right;font-variant-numeric:tabular-nums;flex:none}.commute-step:first-child{color:var(--green);font-weight:700}
+.commute-timeline.hidden{display:none}
 </style>
 </head>
 <body>
@@ -733,10 +736,13 @@ body[data-theme="dark"] .site-reload,body[data-theme="dark"] .site-theme{backgro
   <section id="commute" class="achievement-panel hidden" aria-labelledby="commuteTitle">
     <strong id="commuteTitle">К первой паре</strong>
     <div class="fields" style="margin-top:8px">
-      <div><label class="tiny" for="commuteWalk">От станции, мин</label><input id="commuteWalk" class="field" type="number" inputmode="numeric" min="0" max="180" required></div>
+      <div><label class="tiny" for="commuteHome">Дом → станция, мин</label><input id="commuteHome" class="field" type="number" inputmode="numeric" min="0" max="180" required></div>
+      <div><label class="tiny" for="commuteBoard">На посадку, мин</label><input id="commuteBoard" class="field" type="number" inputmode="numeric" min="0" max="180" required></div>
+      <div><label class="tiny" for="commuteWalk">Станция → вуз, мин</label><input id="commuteWalk" class="field" type="number" inputmode="numeric" min="0" max="180" required></div>
       <div><label class="tiny" for="commuteBuffer">Запас, мин</label><input id="commuteBuffer" class="field" type="number" inputmode="numeric" min="0" max="180" required></div>
     </div>
     <p class="note" role="status" id="commuteStatus"></p>
+    <div id="commuteTimeline" class="commute-timeline hidden" aria-live="polite"></div>
     <button class="btn secondary" type="button" id="commuteSearch">Подобрать электричку</button>
   </section>
   <div id="schedule" aria-busy="false"><div class="empty">Выбери группу и загрузи расписание.</div></div>
@@ -1048,15 +1054,38 @@ async function loadRuzWeek(){
     }
   }
 }
-function chooseCommute(segments,date,start,walk,buffer,now=Date.now()){
+const COMMUTE_DEFAULTS={commuteHome:10,commuteBoard:5,commuteWalk:15,commuteBuffer:10};
+function validCommuteMinutes(value){
+  return value!==""&&value!==null&&value!==undefined&&Number.isInteger(Number(value))&&Number(value)>=0&&Number(value)<=180;
+}
+function commuteFieldValues(){
+  const fields=Object.keys(COMMUTE_DEFAULTS).map(id=>document.getElementById(id).value);
+  return fields.every(validCommuteMinutes)?fields.map(Number):null;
+}
+function syncCommuteFields(){
+  for(const [id,fallback] of Object.entries(COMMUTE_DEFAULTS)){
+    const value=data.settings[id];
+    document.getElementById(id).value=String(validCommuteMinutes(value)?Number(value):fallback);
+  }
+}
+function commuteClock(timestamp,date){
+  const moment=new Date(timestamp);
+  const day=moscowDate(moment);
+  const time=moment.toLocaleTimeString("ru-RU",{timeZone:MOSCOW_TIME_ZONE,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+  return day===date?time:day.split("-").reverse().join(".")+" "+time;
+}
+function chooseCommute(segments,date,start,walk,buffer,now=Date.now(),home=0,board=0){
+  if(![walk,buffer,home,board].every(validCommuteMinutes))return null;
+  walk=Number(walk);buffer=Number(buffer);home=Number(home);board=Number(board);
   const deadline=Date.parse(date+"T"+start+":00+03:00")-(walk+buffer)*60000;
   let best=null;
   for(const trip of segments){
     if(!trip||trainIsCancelled(trip))continue;
     const departure=Date.parse(trip.departure),arrival=Date.parse(trip.arrival);
     const delay=Math.max(0,Number(trip.delay_minutes||0))*60000;
-    if(departure>now&&moscowDate(new Date(departure))===date&&arrival>=departure&&arrival+delay<=deadline&&(!best||departure>best.departure)){
-      best={departure,arrival:arrival+delay,trip};
+    const leave=departure-(home+board)*60000;
+    if(departure>now&&leave>=now&&moscowDate(new Date(departure))===date&&arrival>=departure&&arrival+delay<=deadline&&(!best||departure>best.departure||departure===best.departure&&arrival+delay<best.arrival)){
+      best={departure,arrival:arrival+delay,leave,reachStation:departure-board*60000,reachCampus:arrival+delay+walk*60000,trip};
     }
   }
   return best;
@@ -1069,6 +1098,8 @@ function renderCommute(){
   const enabled=ruzHasLoaded&&!ruzLoading&&ruzViewMode==="day"&&start&&
     lessons.every(x=>x.start)&&Date.parse(ruzSelectedDate+"T"+start+":00+03:00")>Date.now();
   panel.classList.toggle("hidden",!enabled);
+  const timeline=document.getElementById("commuteTimeline");
+  timeline.replaceChildren();timeline.classList.add("hidden");
   if(!enabled)return;
   const route=trainSearchState,button=document.getElementById("commuteSearch");
   const ready=route.fromCode&&route.toCode&&route.fromCode!==route.toCode;
@@ -1078,23 +1109,30 @@ function renderCommute(){
   button.textContent=ready?"Подобрать электричку":"Выбрать станции";
   if(!ready){status.textContent="Выбери маршрут до станции рядом с вузом.";return;}
   const prefix=route.from+" → "+route.to+" · "+ruzSelectedDate.split("-").reverse().join(".")+" · ";
-  const walk=document.getElementById("commuteWalk"),buffer=document.getElementById("commuteBuffer");
-  if(![walk,buffer].every(field=>field.value!==""&&Number.isInteger(+field.value)&&+field.value>=0&&+field.value<=180)){
+  const values=commuteFieldValues();
+  if(!values){
     status.textContent=prefix+"Введи целые минуты от 0 до 180.";button.disabled=true;return;
   }
   if(route.date!==ruzSelectedDate||!trainLastUpdated){
     status.textContent=prefix+(trainSearchController?"Ищем рейсы…":"Проверь направление и запусти поиск на этот день.");return;
   }
-  const best=chooseCommute(trainSegments,route.date,start,+walk.value,+buffer.value);
-  const clock=t=>new Date(t).toLocaleTimeString("ru-RU",{timeZone:MOSCOW_TIME_ZONE,hour:"2-digit",minute:"2-digit"});
-  status.textContent=prefix+(best?"Последний подходящий рейс по расписанию "+clock(best.departure)+" → "+clock(best.arrival)+" МСК. В вузе примерно в "+clock(best.arrival+walk.value*60000)+".":"Среди загруженных рейсов подходящих отправлений не осталось.");
+  const [home,board,walk,buffer]=values;
+  const best=chooseCommute(trainSegments,route.date,start,walk,buffer,Date.now(),home,board);
+  const clock=t=>commuteClock(t,route.date);
+  if(!best){status.textContent=prefix+"Среди загруженных рейсов нет подходящих с учётом дороги и запаса.";return;}
+  status.textContent=prefix+"Время московское. Проверь актуальность рейса перед выходом.";
+  for(const [label,time] of [["Выйти из дома не позднее",best.leave],["Быть на станции",best.reachStation],["Электричка отправляется",best.departure],["Прибытие на станцию",best.arrival],["Примерно в вузе",best.reachCampus]]){
+    const row=document.createElement("div");row.className="row commute-step";
+    trainAppendText(row,"span","",label);trainAppendText(row,"strong","",clock(time));timeline.appendChild(row);
+  }
+  timeline.classList.remove("hidden");
 }
 function initCommute(){
-  for(const id of ["commuteWalk","commuteBuffer"]){
+  syncCommuteFields();
+  for(const id of Object.keys(COMMUTE_DEFAULTS)){
     const field=document.getElementById(id);
-    field.value=String(data.settings[id]??(id==="commuteWalk"?15:10));
     field.addEventListener("input",()=>{
-      if(field.value!==""&&field.validity.valid){data.settings[id]=Number(field.value);save();}
+      if(validCommuteMinutes(field.value)){data.settings[id]=Number(field.value);save();}
       renderCommute();
     });
   }
@@ -2002,7 +2040,7 @@ function initAchievements(){
 }
 document.getElementById("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-rhythm-backup.json";a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
-document.getElementById("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!isRecord(obj)||!isRecord(obj.days)||!isRecord(obj.settings)||!Object.values(obj.days).every(day=>isRecord(day)&&(!day.checks||isRecord(day.checks)))||(obj.settings.routes!==undefined&&(!Array.isArray(obj.settings.routes)||!obj.settings.routes.every(isRecord))))throw Error();data=obj;save();const saved=data.settings.trainSearch||{},legacy=Array.isArray(data.settings.routes)&&data.settings.routes.length?data.settings.routes[0]:{};trainSearchState={from:saved.from||legacy.from||"",fromCode:saved.fromCode||legacy.fromCode||"",fromMeta:saved.fromMeta||legacy.fromMeta||"",to:saved.to||legacy.to||"",toCode:saved.toCode||legacy.toCode||"",toMeta:saved.toMeta||legacy.toMeta||"",date:saved.date||localDate()};trainResetResults("Резервная копия восстановлена. Выполните поиск, чтобы загрузить актуальные данные.");trainSyncInputs();trainRenderFavorites();trainUpdateFavoriteButton();trainSetTheme();trainSetCollapsed(!!data.settings.trainCollapsed,false);document.getElementById("ruzGroup").value=data.settings.ruzGroup||"Г.ПГ.26.С1";document.getElementById("ruzSubgroup").value=data.settings.ruzSubgroup||"";document.getElementById("ruzDate").value=moscowDate();ruzViewMode=dataViewMode();loadRuzWeek();alert("Резервная копия загружена")}catch(err){alert("Не удалось прочитать файл резервной копии")}};
+document.getElementById("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!isRecord(obj)||!isRecord(obj.days)||!isRecord(obj.settings)||!Object.values(obj.days).every(day=>isRecord(day)&&(!day.checks||isRecord(day.checks)))||(obj.settings.routes!==undefined&&(!Array.isArray(obj.settings.routes)||!obj.settings.routes.every(isRecord))))throw Error();data=obj;save();syncCommuteFields();const saved=data.settings.trainSearch||{},legacy=Array.isArray(data.settings.routes)&&data.settings.routes.length?data.settings.routes[0]:{};trainSearchState={from:saved.from||legacy.from||"",fromCode:saved.fromCode||legacy.fromCode||"",fromMeta:saved.fromMeta||legacy.fromMeta||"",to:saved.to||legacy.to||"",toCode:saved.toCode||legacy.toCode||"",toMeta:saved.toMeta||legacy.toMeta||"",date:saved.date||localDate()};trainResetResults("Резервная копия восстановлена. Выполните поиск, чтобы загрузить актуальные данные.");trainSyncInputs();trainRenderFavorites();trainUpdateFavoriteButton();trainSetTheme();trainSetCollapsed(!!data.settings.trainCollapsed,false);document.getElementById("ruzGroup").value=data.settings.ruzGroup||"Г.ПГ.26.С1";document.getElementById("ruzSubgroup").value=data.settings.ruzSubgroup||"";document.getElementById("ruzDate").value=moscowDate();ruzViewMode=dataViewMode();loadRuzWeek();alert("Резервная копия загружена")}catch(err){alert("Не удалось прочитать файл резервной копии")}};
 document.getElementById("todayLabel").textContent=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
 document.getElementById("siteReloadBtn").addEventListener("click",()=>window.location.reload());
 trainSetTheme();initAchievements();renderStats();initTrainModule();initCommute();
